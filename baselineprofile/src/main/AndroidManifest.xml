@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- For the server the app is pointed to, which runs in this process. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

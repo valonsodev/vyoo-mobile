@@ -1,0 +1,14 @@
+Vyoo is a native Jetpack Compose client for self-hosted Kyoo media servers, designed for both Android phones/tablets and Android TV.
+
+Features:
+- Full ASS/SSA subtitle rendering powered by libass (styled, positioned, animated, with embedded MKV fonts and Kyoo external fonts)
+- Customizable non-ASS subtitle styling (font size, text color, outline/drop shadow, background opacity, vertical position, typeface) on both phone and Android TV
+- Direct Play and Kyoo HLS adaptive/quality streaming with automatic HLS fallback and FFmpeg software audio decoding (AC-3, E-AC-3, DTS, TrueHD, FLAC, Opus, Vorbis, ALAC)
+- Complete Android TV support with Leanback launcher banner, D-pad focus navigation, TV device-code sign-in, and TV remote player controls
+- Multiple servers and accounts, guest access, custom HTTP headers (e.g., Cloudflare Access), and approving TV device codes from your phone
+- Home screen with Continue Watching / Next Up, Recently Added, and Latest Episodes
+- Library browsing with genre/kind/status filters, sorting, search, and random pick
+- Rich movie, series, season, episode, and collection pages with watchlist status, cast/staff, and file info
+- Skip intro, recap, credits, and preview markers with configurable auto-skip
+- Next-episode autoplay, per-show audio/subtitle track memory, playback speed, aspect ratio, Picture-in-Picture, and MediaSession controls
+- Offline downloads (single video or full season) with offline playback and automatic watch-progress sync

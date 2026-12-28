@@ -1,0 +1,1 @@
+Native Jetpack Compose client for Kyoo on Android phones and Android TV.

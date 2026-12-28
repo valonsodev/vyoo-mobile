@@ -111,6 +111,14 @@ JVM unit tests, in the package of what they test. `TestSupport.kt` has `TestServ
    (Gradle properties `vyoo.signing.storeFile`, `vyoo.signing.storePassword`, `vyoo.signing.keyAlias`, `vyoo.signing.keyPassword` are also supported.)
 5. Gradle wrapper integrity: `gradle/wrapper/gradle-wrapper.properties` pins `gradle-9.8.2-bin.zip` with `distributionSha256Sum`. `dependenciesInfo` (`includeInApk`/`includeInBundle`) and `vcsInfo.include` are disabled for deterministic IzzyOnDroid builds.
 
+### Releases
+`.github/workflows/release.yml` runs semantic-release on every push to `main`. The version comes from the conventional commit messages since the last tag (`fix:` patch, `feat:` minor, `!` or `BREAKING CHANGE:` major), so do not edit `versionCode` or `versionName` by hand. `.releaserc.json` has the steps:
+1. `bump-version.py` sets `versionName`, and `versionCode` as `major * 10000 + minor * 100 + patch`. It writes `fastlane/…/changelogs/<versionCode>.txt` from the commit messages, unless a hand-written one is there already.
+2. `build-apks.sh` builds and signs the APKs. If that fails, nothing is tagged.
+3. The version is committed as `chore(release): …` and tagged, and the APKs go to the GitHub release.
+
+The signing key is in the repository's secrets: `VYOO_KEYSTORE_BASE64`, `VYOO_KEYSTORE_PASSWORD`, `VYOO_KEY_ALIAS` and `VYOO_KEY_PASSWORD`. Android only updates an app signed with the same key, so losing it means users have to reinstall. Do not rewrite commits that a tag points to.
+
 ### Development & verification commands
 ```bash
 ./gradlew :app:compileDebugKotlin :app:testDebugUnitTest

@@ -1,6 +1,0 @@
-Initial release of Vyoo for Android and Android TV:
-- Multi-server & multi-account support with password, TV device code, guest, and custom HTTP header support
-- Adaptive Material 3 Expressive phone/tablet UI and D-pad-first Android TV UI
-- Media3 ExoPlayer with native libass ASS/SSA rendering, FFmpeg audio decoder, Direct Play + Kyoo HLS quality switching
-- In-app non-ASS subtitle styling with live preview on both phone and TV
-- Watch progress sync, chapter/intro skip, next-episode autoplay, PiP, MediaSession, and offline downloads

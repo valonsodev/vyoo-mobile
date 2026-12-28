@@ -17,6 +17,12 @@ There is also [Vyoo for Linux](https://github.com/valonsodev/vyoo-desktop).
 
 ![Android TV](fastlane/metadata/android/en-US/images/tvScreenshots/1.jpg)
 
+## Install
+
+Download the APK for your device from the
+[latest release](https://github.com/valonsodev/vyoo-mobile/releases/latest). Most phones and newer
+TVs use `arm64-v8a`; many Android TV sticks use `armeabi-v7a`.
+
 ## Build
 
 You need JDK 21 and the Android SDK, with `ANDROID_HOME` set.

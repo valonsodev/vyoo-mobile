@@ -1,0 +1,63 @@
+# Every push to main that has a fix, a feature or a breaking change since the last release becomes
+# a new one: the version comes from the conventional commit messages. The signed APKs are built
+# before anything is tagged, so a build that fails publishes nothing.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Release
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Install the NDK, which strips the native libraries
+        run: |
+          ndk=$(sed -n 's/.*ndkVersion = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk" >/dev/null
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+      - name: Install semantic-release
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sr" --no-audit --no-fund \
+            semantic-release@26 \
+            @semantic-release/changelog@8 \
+            @semantic-release/exec@8 \
+            @semantic-release/git@12 \
+            @semantic-release/github@13 \
+            conventional-changelog-conventionalcommits@10
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VYOO_KEYSTORE_BASE64: ${{ secrets.VYOO_KEYSTORE_BASE64 }}
+          VYOO_KEYSTORE_PASSWORD: ${{ secrets.VYOO_KEYSTORE_PASSWORD }}
+          VYOO_KEY_ALIAS: ${{ secrets.VYOO_KEY_ALIAS }}
+          VYOO_KEY_PASSWORD: ${{ secrets.VYOO_KEY_PASSWORD }}
+        run: $RUNNER_TEMP/sr/node_modules/.bin/semantic-release

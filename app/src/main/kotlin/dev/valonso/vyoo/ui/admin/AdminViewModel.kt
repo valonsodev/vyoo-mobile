@@ -1,7 +1,9 @@
 package dev.valonso.vyoo.ui.admin
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.AdminApi
 import dev.valonso.vyoo.data.api.CatalogApi
 import dev.valonso.vyoo.data.model.Account
@@ -22,7 +24,10 @@ import dev.valonso.vyoo.ui.EditState
 import dev.valonso.vyoo.ui.Paged
 import dev.valonso.vyoo.ui.Pager
 import dev.valonso.vyoo.ui.UserMessages
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.joinText
 import dev.valonso.vyoo.util.runSuspendCatching
+import dev.valonso.vyoo.util.textOf
 import dev.valonso.vyoo.util.userMessage
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.delay
@@ -33,17 +38,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class AdminTab(val label: String, val permission: String) {
-    UNMATCHED("Unmatched", KyooPermission.SCANNER_TRIGGER),
-    STREAMS("Streams", KyooPermission.USERS_READ),
-    USERS("Users", KyooPermission.USERS_READ),
-    API_KEYS("API keys", KyooPermission.APIKEYS_READ),
+enum class AdminTab(@param:StringRes val label: Int, val permission: String) {
+    UNMATCHED(R.string.unmatched, KyooPermission.SCANNER_TRIGGER),
+    STREAMS(R.string.streams, KyooPermission.USERS_READ),
+    USERS(R.string.users, KyooPermission.USERS_READ),
+    API_KEYS(R.string.api_keys, KyooPermission.APIKEYS_READ),
 }
 
 data class AdminUiState(
     val account: Account? = null,
     val accountLoaded: Boolean = false,
-    val accountError: String? = null,
+    val accountError: UiText? = null,
     val tab: AdminTab = AdminTab.UNMATCHED,
     val unmatchedQuery: String = "",
     val scans: List<ScanRequest> = emptyList(),
@@ -59,11 +64,16 @@ data class AdminUiState(
         scans.flatMap { scan -> scan.videos.map { it to scan } }.toMap()
 
     /** How many scan requests are running, pending and failed. */
-    val scanSummary: String
-        get() = listOf(ScanStatus.RUNNING to "scanning", ScanStatus.PENDING to "pending", ScanStatus.FAILED to "failed")
+    val scanSummary: UiText?
+        get() = listOf(
+            ScanStatus.RUNNING to R.string.scans_running,
+            ScanStatus.PENDING to R.string.scans_pending,
+            ScanStatus.FAILED to R.string.scans_failed,
+        )
             .map { (status, label) -> scans.count { it.status == status } to label }
             .filter { (count, _) -> count > 0 }
-            .joinToString(", ") { (count, label) -> "$count $label" }
+            .map { (count, label) -> textOf(label, count) }
+            .joinText(", ")
 
     fun can(permission: String): Boolean = account?.can(permission) == true
 }
@@ -78,17 +88,17 @@ class AdminViewModel(
     val state: StateFlow<AdminUiState> = _state.asStateFlow()
 
     private val notices = UserMessages()
-    val messages: Flow<String> = notices.flow
+    val messages: Flow<UiText> = notices.flow
 
     private val edits = EditRunner(viewModelScope, notices) { transform -> _state.update { it.copy(edit = transform(it.edit)) } }
 
-    private val unmatchedPager = Pager(viewModelScope, UnmatchedVideo::id, "Could not load videos.") { next ->
+    private val unmatchedPager = Pager(viewModelScope, UnmatchedVideo::id, R.string.could_not_load_videos) { next ->
         admin.unmatched(_state.value.unmatchedQuery, next)
     }
-    private val streamsPager = Pager(viewModelScope, TranscodeStream::id, "Could not load streams.") { Page(admin.streams()) }
-    private val usersPager = Pager(viewModelScope, Account::id, "Could not load users.", admin::users)
+    private val streamsPager = Pager(viewModelScope, TranscodeStream::id, R.string.could_not_load_streams) { Page(admin.streams()) }
+    private val usersPager = Pager(viewModelScope, Account::id, R.string.could_not_load_users, admin::users)
     // Keys the server doesn't store may share an id, so the name tells them apart.
-    private val keysPager = Pager<ApiKey>(viewModelScope, { it.id to it.name }, "Could not load API keys.") {
+    private val keysPager = Pager<ApiKey>(viewModelScope, { it.id to it.name }, R.string.could_not_load_api_keys) {
         Page(admin.apiKeys())
     }
 
@@ -121,7 +131,7 @@ class AdminViewModel(
                     reload()
                 }
                 .onFailure { e ->
-                    _state.update { it.copy(accountLoaded = true, accountError = e.userMessage("Could not load your account.")) }
+                    _state.update { it.copy(accountLoaded = true, accountError = e.userMessage(R.string.could_not_load_your_account)) }
                 }
         }
     }
@@ -174,7 +184,7 @@ class AdminViewModel(
         viewModelScope.launch {
             runSuspendCatching { admin.rescan() }
                 .onSuccess {
-                    notices.show("Scan started")
+                    notices.show(textOf(R.string.scan_started))
                     refreshScans()
                 }
                 .onFailure(notices::show)
@@ -196,14 +206,14 @@ class AdminViewModel(
         video: UnmatchedVideo,
         target: MatchCandidate.InLibrary,
         episodes: List<GuessedEpisode> = video.guess.episodes,
-    ) = edits.run("Matched ${video.path.substringAfterLast('/')}") {
+    ) = edits.run(textOf(R.string.file_matched, video.path.substringAfterLast('/'))) {
         admin.linkVideo(video, target.show, episodes)
         onMatched(video)
     }
 
     /** Has the scanner add a title, and link [video] to it if there is one. */
     fun add(video: UnmatchedVideo?, target: MatchCandidate.FromProvider) =
-        edits.run(if (video == null) "Added to the scan queue" else "Matched ${video.path.substringAfterLast('/')}") {
+        edits.run(if (video == null) textOf(R.string.added_to_the_scan_queue) else textOf(R.string.file_matched, video.path.substringAfterLast('/'))) {
             admin.addFromProvider(target.kind, target.match, listOfNotNull(video))
             if (video != null) onMatched(video) else refreshScans()
         }
@@ -215,14 +225,14 @@ class AdminViewModel(
 
     // --- users ---
 
-    fun verifyUser(user: Account) = edits.run("Verified ${user.username}") { replaceUser(admin.verifyUser(user.id)) }
+    fun verifyUser(user: Account) = edits.run(textOf(R.string.user_verified, user.username)) { replaceUser(admin.verifyUser(user.id)) }
 
-    fun makeAdmin(user: Account) = edits.run("${user.username} is now an administrator") { replaceUser(admin.makeAdmin(user.id)) }
+    fun makeAdmin(user: Account) = edits.run(textOf(R.string.is_now_an_administrator, user.username)) { replaceUser(admin.makeAdmin(user.id)) }
 
     fun setPermissions(user: Account, permissions: List<String>) =
-        edits.run("Saved permissions for ${user.username}") { replaceUser(admin.setPermissions(user.id, permissions)) }
+        edits.run(textOf(R.string.saved_permissions_for, user.username)) { replaceUser(admin.setPermissions(user.id, permissions)) }
 
-    fun deleteUser(user: Account) = edits.run("Deleted ${user.username}") {
+    fun deleteUser(user: Account) = edits.run(textOf(R.string.deleted_name, user.username)) {
         admin.deleteUser(user.id)
         usersPager.edit { list -> list.filterNot { it.id == user.id } }
     }
@@ -238,12 +248,12 @@ class AdminViewModel(
         keysPager.edit { it + key.copy(token = null) }
     }
 
-    fun editKey(key: ApiKey, name: String, permissions: List<String>) = edits.run("Saved ${key.name}") {
+    fun editKey(key: ApiKey, name: String, permissions: List<String>) = edits.run(textOf(R.string.saved_name, key.name)) {
         val updated = admin.editKey(key, name, permissions)
         keysPager.edit { list -> list.map { if (it.id == key.id) updated else it } }
     }
 
-    fun deleteKey(key: ApiKey) = edits.run(if (key.kind == ApiKeyKind.LAZY) "Revoked ${key.name}" else "Deleted ${key.name}") {
+    fun deleteKey(key: ApiKey) = edits.run(if (key.kind == ApiKeyKind.LAZY) textOf(R.string.revoked_name, key.name) else textOf(R.string.deleted_name, key.name)) {
         admin.deleteKey(key.id)
         keysPager.reload()
     }

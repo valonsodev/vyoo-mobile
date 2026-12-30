@@ -14,8 +14,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import dev.valonso.vyoo.R
 
 /** Asks for a number as text, because it may come with a unit. [onConfirm] says whether it could be read. */
 @Composable
@@ -49,10 +51,10 @@ internal fun TypedNumberDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = confirm) { Text("Apply") }
+            TextButton(onClick = confirm) { Text(stringResource(R.string.apply)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

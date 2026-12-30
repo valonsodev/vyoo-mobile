@@ -1,5 +1,7 @@
 package dev.valonso.vyoo.player
 
+import androidx.annotation.StringRes
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.ChapterInfo
 import dev.valonso.vyoo.data.model.ChapterKind
 import dev.valonso.vyoo.data.prefs.ChapterSkipBehavior
@@ -33,7 +35,7 @@ internal class ChapterSkipper(private val chapters: List<ChapterInfo>) {
         val advances = isCredits && hasNext && endsVideo
         val prompt = SkipPrompt(
             chapterIndex = index,
-            label = if (advances) "Next episode" else "Skip ${chapter.kind.label.lowercase()}",
+            label = if (advances) R.string.next_episode else chapter.kind.skipLabel,
             targetPositionMs = chapter.endMs,
             advancesToNextEpisode = advances,
         )
@@ -60,3 +62,24 @@ internal class ChapterSkipper(private val chapters: List<ChapterInfo>) {
         const val CREDITS_GRACE_MS = 4_000L
     }
 }
+
+@get:StringRes
+private val ChapterKind.skipLabel: Int
+    get() = when (this) {
+        ChapterKind.INTRO -> R.string.skip_intro
+        ChapterKind.RECAP -> R.string.skip_recap
+        ChapterKind.CREDITS -> R.string.skip_credits
+        ChapterKind.PREVIEW -> R.string.skip_preview
+        ChapterKind.CONTENT -> R.string.skip_chapter
+    }
+
+/** What to say once a chapter was skipped. */
+@get:StringRes
+internal val ChapterKind.skippedNotice: Int
+    get() = when (this) {
+        ChapterKind.INTRO -> R.string.skipped_intro
+        ChapterKind.RECAP -> R.string.skipped_recap
+        ChapterKind.CREDITS -> R.string.skipped_credits
+        ChapterKind.PREVIEW -> R.string.skipped_preview
+        ChapterKind.CONTENT -> R.string.skipped_chapter
+    }

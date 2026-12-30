@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.Artwork
 import dev.valonso.vyoo.data.db.ServerEntity
 import dev.valonso.vyoo.data.model.Account
@@ -17,7 +18,11 @@ import dev.valonso.vyoo.ui.EditRunner
 import dev.valonso.vyoo.ui.EditState
 import dev.valonso.vyoo.ui.UserMessages
 import dev.valonso.vyoo.ui.admin.AdminTab
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.UserException
+import dev.valonso.vyoo.util.checkForUser
 import dev.valonso.vyoo.util.runSuspendCatching
+import dev.valonso.vyoo.util.textOf
 import dev.valonso.vyoo.util.userMessage
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +47,7 @@ data class AccountUiState(
     val server: ServerEntity? = null,
     val sessions: List<AccountSession> = emptyList(),
     val sessionsLoading: Boolean = false,
-    val sessionsError: String? = null,
+    val sessionsError: UiText? = null,
     /** SSO providers the server offers, by id, for their display names. */
     val oidcProviders: Map<String, OidcProvider> = emptyMap(),
     /** The code typed to sign in a TV: up to 8 letters and digits. */
@@ -75,7 +80,7 @@ class AccountViewModel(
     val state: StateFlow<AccountUiState> = _state.asStateFlow()
 
     private val notices = UserMessages()
-    val messages: Flow<String> = notices.flow
+    val messages: Flow<UiText> = notices.flow
 
     private val _ssoPages = Channel<String>(Channel.BUFFERED)
 
@@ -119,7 +124,7 @@ class AccountViewModel(
                     }
                 }
                 .onFailure { e ->
-                    val message = e.userMessage("Could not refresh the account.")
+                    val message = e.userMessage(R.string.could_not_refresh_the_account)
                     _state.update { it.copy(sessionsError = message) }
                     notices.show(message)
                 }
@@ -133,37 +138,37 @@ class AccountViewModel(
             runSuspendCatching { accounts.sessions() }
                 .onSuccess { list -> _state.update { it.copy(sessions = list, sessionsLoading = false) } }
                 .onFailure { e ->
-                    _state.update { it.copy(sessionsLoading = false, sessionsError = e.userMessage("Could not load sessions.")) }
+                    _state.update { it.copy(sessionsLoading = false, sessionsError = e.userMessage(R.string.could_not_load_sessions)) }
                 }
         }
     }
 
-    fun revokeSession(session: AccountSession) = edits.run("Signed out ${session.device ?: "the device"}") {
+    fun revokeSession(session: AccountSession) = edits.run(session.device?.let { textOf(R.string.signed_out, it) } ?: textOf(R.string.signed_out_the_device)) {
         accounts.revokeSession(session.id)
         _state.update { state -> state.copy(sessions = state.sessions.filterNot { it.id == session.id }) }
     }
 
-    fun revokeOtherSessions() = edits.run("Signed out all other devices") {
+    fun revokeOtherSessions() = edits.run(textOf(R.string.signed_out_all_other_devices)) {
         accounts.revokeOtherSessions()
         _state.update { state -> state.copy(sessions = state.sessions.filter { it.current }) }
     }
 
-    fun changeUsername(username: String) = edits.run("Username changed") {
+    fun changeUsername(username: String) = edits.run(textOf(R.string.username_changed)) {
         val updated = accounts.changeUsername(username)
         servers.updateUsername(activeServerId(), updated.username)
     }
 
-    fun changeEmail(email: String) = edits.run("Email changed") { accounts.changeEmail(email) }
+    fun changeEmail(email: String) = edits.run(textOf(R.string.email_changed)) { accounts.changeEmail(email) }
 
-    fun changePassword(old: String?, new: String) = edits.run("Password changed") { accounts.changePassword(old, new) }
+    fun changePassword(old: String?, new: String) = edits.run(textOf(R.string.password_changed)) { accounts.changePassword(old, new) }
 
-    fun uploadAvatar(uri: Uri) = edits.run("Profile picture changed", noDialog = true) {
+    fun uploadAvatar(uri: Uri) = edits.run(textOf(R.string.profile_picture_changed), noDialog = true) {
         val bytes = withContext(Dispatchers.IO) { readPicture(uri) }
         accounts.uploadLogo(bytes, application.contentResolver.getType(uri) ?: "image/jpeg")
         _state.update { it.withNewAvatar() }
     }
 
-    fun removeAvatar() = edits.run("Profile picture removed") {
+    fun removeAvatar() = edits.run(textOf(R.string.profile_picture_removed)) {
         accounts.deleteLogo()
         _state.update { it.withNewAvatar() }
     }
@@ -180,20 +185,20 @@ class AccountViewModel(
         val error = redirect.getQueryParameter("error").orEmpty()
         val name = _state.value.providerName(provider)
         when {
-            error.isNotEmpty() -> notices.show("$name wasn't linked ($error).")
+            error.isNotEmpty() -> notices.show(textOf(R.string.wasnt_linked, name, error))
             provider.isEmpty() || token.isEmpty() -> Unit
-            else -> edits.run("Linked $name", noDialog = true) { accounts.finishOidcLink(provider, token) }
+            else -> edits.run(textOf(R.string.provider_linked, name), noDialog = true) { accounts.finishOidcLink(provider, token) }
         }
     }
 
-    fun onNoBrowser() = notices.show("There is no browser to sign in with.")
+    fun onNoBrowser() = notices.show(textOf(R.string.there_is_no_browser_to_sign_in))
 
-    fun unlinkOidc(provider: String) = edits.run("Unlinked ${_state.value.providerName(provider)}") {
+    fun unlinkOidc(provider: String) = edits.run(textOf(R.string.provider_unlinked, _state.value.providerName(provider))) {
         accounts.unlinkOidc(provider)
     }
 
     /** Deletes the account on the server, then forgets the server on this device. */
-    fun deleteAccount() = edits.run("Account deleted") {
+    fun deleteAccount() = edits.run(textOf(R.string.account_deleted)) {
         val serverId = activeServerId()
         accounts.deleteAccount()
         servers.removeServer(serverId)
@@ -210,7 +215,7 @@ class AccountViewModel(
         edits.run(success = null) {
             val device = accounts.approveDeviceCode("${code.take(4)}-${code.drop(4)}")
             _state.update { it.copy(tvCode = "") }
-            notices.show("Signed in ${device?.takeIf { it.isNotBlank() } ?: "TV"}")
+            notices.show(device?.takeIf { it.isNotBlank() }?.let { textOf(R.string.signed_in, it) } ?: textOf(R.string.signed_in_tv))
             loadSessions()
         }
     }
@@ -218,13 +223,13 @@ class AccountViewModel(
     fun clearEditError() = edits.clearError()
 
     private suspend fun activeServerId(): Long =
-        requireNotNull(servers.activeServer.first()?.id) { "No active server." }
+        requireNotNull(servers.activeServer.first()?.id) { textOf(R.string.no_active_server) }
 
     /** Reads a picture, refusing one over the size the server takes without loading all of it. */
     private fun readPicture(uri: Uri): ByteArray {
-        val input = application.contentResolver.openInputStream(uri) ?: error("Could not read the picture.")
+        val input = application.contentResolver.openInputStream(uri) ?: throw UserException(textOf(R.string.could_not_read_the_picture))
         return input.source().buffer().use { source ->
-            require(!source.request(MAX_PICTURE_BYTES + 1)) { "Pick a picture under 5 MB." }
+            checkForUser(!source.request(MAX_PICTURE_BYTES + 1)) { textOf(R.string.pick_a_picture_under_5_mb) }
             source.readByteArray()
         }
     }

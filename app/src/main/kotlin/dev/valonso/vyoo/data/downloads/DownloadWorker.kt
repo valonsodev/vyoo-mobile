@@ -12,8 +12,8 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import dev.valonso.vyoo.VyooApp
 import dev.valonso.vyoo.R
+import dev.valonso.vyoo.VyooApp
 import dev.valonso.vyoo.data.api.KyooApiException
 import dev.valonso.vyoo.data.db.DownloadEntity
 import dev.valonso.vyoo.data.db.DownloadState
@@ -49,7 +49,11 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 downloads.setStatus(download.id, DownloadState.QUEUED)
                 Result.retry()
             } else {
-                downloads.setStatus(download.id, DownloadState.FAILED, e.userMessage("Download failed."))
+                downloads.setStatus(
+                    download.id,
+                    DownloadState.FAILED,
+                    e.userMessage(R.string.download_failed_error).resolve(applicationContext.resources),
+                )
                 Result.failure()
             }
         }
@@ -61,6 +65,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
     }
 
     private fun foregroundInfo(download: DownloadEntity, stage: DownloadStage): ForegroundInfo {
+        val resources = applicationContext.resources
         val builder = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(download.title)
@@ -68,15 +73,15 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             .setOngoing(true)
             .setOnlyAlertOnce(true)
         when (stage) {
-            DownloadStage.Preparing -> builder.setContentText("Preparing…").setProgress(100, 0, true)
+            DownloadStage.Preparing -> builder.setContentText(resources.getString(R.string.preparing)).setProgress(100, 0, true)
             is DownloadStage.Converting -> builder
-                .setContentText("Server converting to ${stage.quality.label}… ${stage.percent}%")
+                .setContentText(resources.getString(R.string.server_converting_to, resources.getString(stage.quality.label), stage.percent))
                 .setProgress(100, stage.percent, false)
             is DownloadStage.Transferring -> {
                 val downloaded = formatBytes(stage.downloadedBytes)
                 if (stage.totalBytes > 0L) {
                     val percent = (stage.downloadedBytes * 100 / stage.totalBytes).toInt().coerceIn(0, 100)
-                    builder.setContentText("$downloaded / ${formatBytes(stage.totalBytes)}").setProgress(100, percent, false)
+                    builder.setContentText(resources.getString(R.string.transferred, downloaded, formatBytes(stage.totalBytes))).setProgress(100, percent, false)
                 } else {
                     builder.setContentText(downloaded).setProgress(100, 0, true)
                 }

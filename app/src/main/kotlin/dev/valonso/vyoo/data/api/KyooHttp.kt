@@ -1,6 +1,12 @@
 package dev.valonso.vyoo.data.api
 
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.Page
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.UserError
+import dev.valonso.vyoo.util.asText
+import dev.valonso.vyoo.util.forLog
+import dev.valonso.vyoo.util.textOf
 import dev.zacsweers.metro.Inject
 import java.io.IOException
 import kotlinx.coroutines.CoroutineStart
@@ -37,7 +43,9 @@ val KyooJson: Json = Json {
     isLenient = true
 }
 
-class KyooApiException(val statusCode: Int, override val message: String) : IOException(message)
+class KyooApiException(val statusCode: Int, override val text: UiText) : IOException(text.forLog()), UserError {
+    constructor(statusCode: Int, message: String) : this(statusCode, message.asText())
+}
 
 enum class HttpMethod { POST, PUT, PATCH, DELETE }
 
@@ -62,7 +70,7 @@ class KyooHttp(
 
     fun url(path: String, vararg query: Pair<String, Any?>): HttpUrl {
         val session = session
-        if (!session.hasServer) throw KyooApiException(0, "No active server configured.")
+        if (!session.hasServer) throw KyooApiException(0, textOf(R.string.no_active_server_configured))
         return KyooUrl.resolve(session.baseUrl, path).toHttpUrl().newBuilder().apply {
             query.forEach { (name, value) -> if (value != null) addQueryParameter(name, value.toString()) }
         }.build()
@@ -182,15 +190,15 @@ class KyooHttp(
         val raw = body.string()
         Timber.w("Kyoo HTTP %d %s %s: %s", code, request.method, request.url, raw.take(300))
         val message = runCatching { KyooJson.decodeFromString<ErrorBody>(raw).message }.getOrNull()
-        throw KyooApiException(code, message?.takeIf { it.isNotBlank() } ?: defaultMessage(code))
+        throw KyooApiException(code, message?.takeIf { it.isNotBlank() }?.asText() ?: defaultMessage(code))
     }
 
-    private fun defaultMessage(code: Int): String = when (code) {
-        401 -> "Session expired — sign in again."
-        403 -> "Access denied."
-        404 -> "Not found on server."
-        in 500..599 -> "Server error ($code)."
-        else -> "Request failed ($code)."
+    private fun defaultMessage(code: Int): UiText = when (code) {
+        401 -> textOf(R.string.session_expired_sign_in_again)
+        403 -> textOf(R.string.access_denied)
+        404 -> textOf(R.string.not_found_on_server)
+        in 500..599 -> textOf(R.string.server_error, code)
+        else -> textOf(R.string.request_failed_code, code)
     }
 
     @Serializable

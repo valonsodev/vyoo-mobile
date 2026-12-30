@@ -1,5 +1,6 @@
 package dev.valonso.vyoo.data.repo
 
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.AdminApi
 import dev.valonso.vyoo.data.api.CatalogApi
 import dev.valonso.vyoo.data.model.Entry
@@ -10,6 +11,11 @@ import dev.valonso.vyoo.data.model.MetadataMatch
 import dev.valonso.vyoo.data.model.ScanStatus
 import dev.valonso.vyoo.data.model.Show
 import dev.valonso.vyoo.data.model.ShowKind
+import dev.valonso.vyoo.util.UserException
+import dev.valonso.vyoo.util.asText
+import dev.valonso.vyoo.util.checkForUser
+import dev.valonso.vyoo.util.followedBy
+import dev.valonso.vyoo.util.textOf
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -39,7 +45,7 @@ class TitleRemapper(private val admin: AdminApi, private val catalog: CatalogApi
     /** Adds [match] to the library if it isn't there, however long the scanner takes, and plans the move. */
     suspend fun plan(show: Show, match: MetadataMatch): RemapPlan {
         val existing = find(show, match)
-        check(existing?.id != show.id) { "${show.name} is already matched to this title." }
+        checkForUser(existing?.id != show.id) { textOf(R.string.is_already_matched_to_this_title, show.name) }
         val target = existing ?: add(show, match)
         return when {
             target.id == show.id -> RemapPlan(show, target)
@@ -54,8 +60,8 @@ class TitleRemapper(private val admin: AdminApi, private val catalog: CatalogApi
         withContext(NonCancellable) {
             if (plan.links.isNotEmpty()) {
                 val linked = admin.addLinks(plan.links).filter { it.entries.isNotEmpty() }.mapTo(HashSet()) { it.id }
-                check(linked.containsAll(plan.links.keys)) {
-                    "Kyoo didn't link every file to ${plan.to.name}, so ${plan.from.name} was kept."
+                checkForUser(linked.containsAll(plan.links.keys)) {
+                    textOf(R.string.remap_incomplete, plan.to.name, plan.from.name)
                 }
             }
             admin.deleteShow(plan.from)
@@ -71,11 +77,11 @@ class TitleRemapper(private val admin: AdminApi, private val catalog: CatalogApi
             delay(POLL_INTERVAL_MS)
             // A request that is done is no longer listed.
             val scan = admin.scanStatus().find { it.id == request.id } ?: break
-            check(scan.status != ScanStatus.FAILED) {
-                listOfNotNull("Kyoo couldn't add ${match.name}.", scan.error?.message).joinToString(" ")
+            checkForUser(scan.status != ScanStatus.FAILED) {
+                textOf(R.string.remap_add_failed, match.name).followedBy(scan.error?.message?.asText(), " ")
             }
         }
-        return checkNotNull(find(show, match)) { "Kyoo added ${match.name}, but it can't be found in the library." }
+        return find(show, match) ?: throw UserException(textOf(R.string.remap_not_found, match.name))
     }
 
     private suspend fun planMovie(show: Show, target: LibraryTitle): RemapPlan {

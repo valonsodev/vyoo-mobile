@@ -36,12 +36,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.util.runSuspendCatching
 
 /**
@@ -115,7 +117,13 @@ internal fun ListDialog(
             }
             if (!isTv || showCloseOnTv) {
                 Box(Modifier.padding(start = 8.dp)) {
-                    AdaptiveDialogButton("Close", onDismiss, enabled = !busy, primary = false, initialFocus = true)
+                    AdaptiveDialogButton(
+                        stringResource(R.string.close),
+                        onDismiss,
+                        enabled = !busy,
+                        primary = false,
+                        initialFocus = true,
+                    )
                 }
             }
         }
@@ -164,7 +172,7 @@ internal fun ConfirmDialog(
     onDismiss: () -> Unit,
     busy: Boolean = false,
     error: String? = null,
-    dismissLabel: String = "Cancel",
+    dismissLabel: String = stringResource(R.string.cancel),
     destructive: Boolean = true,
     canDismiss: Boolean = !busy,
 ) {

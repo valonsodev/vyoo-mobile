@@ -3,6 +3,7 @@ package dev.valonso.vyoo.ui.settings
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.prefs.SettingsStore
 import dev.valonso.vyoo.data.prefs.SubtitleStyleSettings
 import dev.valonso.vyoo.data.prefs.SubtitleTypefaceStyle
@@ -10,6 +11,8 @@ import dev.valonso.vyoo.subtitles.CustomFont
 import dev.valonso.vyoo.subtitles.CustomFontStore
 import dev.valonso.vyoo.ui.UserMessages
 import dev.valonso.vyoo.ui.launchReporting
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.textOf
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +38,7 @@ class SubtitleStyleViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SubtitleStyleUiState())
 
     private val notices = UserMessages()
-    val messages: Flow<String> = notices.flow
+    val messages: Flow<UiText> = notices.flow
 
     init {
         launchReporting { customFonts.value = fonts.list() }
@@ -53,7 +56,7 @@ class SubtitleStyleViewModel(
         settings.updateSubtitleStyle {
             it.copy(typeface = SubtitleTypefaceStyle.CUSTOM, customFontPath = font.path, customFontName = font.name)
         }
-        notices.show("Imported ${font.name}")
+        notices.show(textOf(R.string.font_imported, font.name))
     }
 
     fun deleteFont(font: CustomFont) = launchReporting {

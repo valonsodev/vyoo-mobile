@@ -5,12 +5,15 @@ import dev.valonso.vyoo.data.downloads.OfflineExtras
 import dev.valonso.vyoo.data.model.ChapterInfo
 import dev.valonso.vyoo.data.model.FullVideo
 import dev.valonso.vyoo.data.model.VideoInfo
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asText
+import dev.valonso.vyoo.util.joinText
 
 /** A video being played, and what is known about it. */
 internal sealed interface PlaybackItem {
     val videoSlug: String
-    val title: String
-    val subtitle: String?
+    val title: UiText
+    val subtitle: UiText?
     val chapters: List<ChapterInfo>
 
     /** As known before the player reads the file; 0 when unknown. */
@@ -37,9 +40,9 @@ internal sealed interface PlaybackItem {
         /** The one it is played as; a file can hold several. */
         val entry = video.entries.firstOrNull()
 
-        override val title = entry?.displayTitle() ?: video.show?.name ?: videoSlug
-        override val subtitle = listOfNotNull(video.show?.name?.takeIf { it != title }, entry?.displayCode())
-            .joinToString("  ").ifBlank { null }
+        override val title = entry?.displayTitle() ?: (video.show?.name ?: videoSlug).asText()
+        override val subtitle = listOfNotNull(video.show?.name?.asText()?.takeIf { it != title }, entry?.displayCode())
+            .joinText("  ")
         override val chapters = info?.chapters.orEmpty()
         override val durationMs = secondsToMs(info?.duration)
         override val resumePositionMs = ((video.progress ?: entry?.progress)?.resumeSeconds ?: 0L) * 1000L
@@ -60,8 +63,8 @@ internal sealed interface PlaybackItem {
         override val hasNext: Boolean,
     ) : PlaybackItem {
         override val videoSlug = download.videoSlug
-        override val title = download.title
-        override val subtitle = download.subtitle ?: download.showName
+        override val title = download.title.asText()
+        override val subtitle = (download.subtitle ?: download.showName).asText()
         override val chapters = extras.chapters
         override val durationMs = secondsToMs(download.durationSec)
         override val resumePositionMs = download.resumePositionMs

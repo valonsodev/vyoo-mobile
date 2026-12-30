@@ -1,20 +1,22 @@
 package dev.valonso.vyoo.data.model
 
+import androidx.annotation.StringRes
+import dev.valonso.vyoo.R
 import java.util.Locale
 
-enum class LibrarySort(val apiValue: String, val label: String) {
-    RECENTLY_ADDED("-createdAt", "Recently added"),
-    NAME_ASC("name", "Name (A–Z)"),
-    NAME_DESC("-name", "Name (Z–A)"),
-    NEWEST("-airDate", "Release date"),
-    TOP_RATED("-rating:themoviedatabase", "Top rated"),
+enum class LibrarySort(val apiValue: String, @param:StringRes val label: Int) {
+    RECENTLY_ADDED("-createdAt", R.string.recently_added),
+    NAME_ASC("name", R.string.sort_name_ascending),
+    NAME_DESC("-name", R.string.sort_name_descending),
+    NEWEST("-airDate", R.string.release_date),
+    TOP_RATED("-rating:themoviedatabase", R.string.top_rated),
 }
 
-enum class LibraryKindFilter(val apiFilter: String?, val label: String) {
-    ALL(null, "All"),
-    MOVIES("kind eq movie", "Movies"),
-    SERIES("kind eq serie", "Series"),
-    COLLECTIONS("kind eq collection", "Collections"),
+enum class LibraryKindFilter(val apiFilter: String?, @param:StringRes val label: Int) {
+    ALL(null, R.string.filter_all),
+    MOVIES("kind eq movie", R.string.movies),
+    SERIES("kind eq serie", R.string.kind_series),
+    COLLECTIONS("kind eq collection", R.string.collections),
 }
 
 /** Shared filter set for both Library browsing and Search results. */

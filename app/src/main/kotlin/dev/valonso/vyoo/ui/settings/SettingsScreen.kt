@@ -1,6 +1,7 @@
 package dev.valonso.vyoo.ui.settings
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.valonso.vyoo.R
@@ -44,19 +46,19 @@ import dev.valonso.vyoo.di.graphViewModel
 import dev.valonso.vyoo.ui.components.AdaptiveFocusCard
 import dev.valonso.vyoo.ui.components.SnackbarMessages
 import dev.valonso.vyoo.ui.components.pagePadding
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
 import kotlinx.coroutines.flow.merge
 
 /** A page of the settings. Those about the account are left out for guests and offline. */
-internal enum class SettingsCategory(val title: String, val needsAccount: Boolean = false) {
-    SERVERS("Servers"),
-    ACCOUNT("Account", needsAccount = true),
-    SESSIONS("Sessions", needsAccount = true),
-    PLAYBACK("Playback"),
-    SUBTITLES("Subtitles"),
-    INTERFACE("Interface"),
-    STORAGE("Storage"),
+internal enum class SettingsCategory(@param:StringRes val title: Int, val needsAccount: Boolean = false) {
+    SERVERS(R.string.servers),
+    ACCOUNT(R.string.account, needsAccount = true),
+    SESSIONS(R.string.sessions, needsAccount = true),
+    PLAYBACK(R.string.playback),
+    SUBTITLES(R.string.subtitles),
+    INTERFACE(R.string.interface_settings),
+    STORAGE(R.string.storage),
 }
 
 @Composable
@@ -114,7 +116,7 @@ fun SettingsScreen(
 
     SettingsScaffold(snackbar) {
         if (isTv) {
-            SettingsTopBar("Settings", onBack)
+            SettingsTopBar(stringResource(R.string.settings), onBack)
             TvSettings(
                 categories = categories,
                 selected = selected,
@@ -125,7 +127,7 @@ fun SettingsScreen(
             )
         } else {
             SettingsTopBar(
-                title = open?.title ?: "Settings",
+                title = stringResource(open?.title ?: R.string.settings),
                 onBack = { if (open != null) openCategory = null else onBack() },
             )
             val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -234,14 +236,14 @@ private fun TvSettings(
         ) {
             items(categories, key = { it.name }) { category ->
                 TvRailTab(
-                    label = category.title,
+                    label = stringResource(category.title),
                     selected = category == selected,
                     onSelect = { onSelect(category) },
                     modifier = if (category == initialCategory) Modifier.focusRequester(initialFocus) else Modifier,
                 )
             }
-            if (onOpenAdmin != null) item { TvRailLink("Administration", onOpenAdmin) }
-            item { TvRailLink("About", onOpenAbout) }
+            if (onOpenAdmin != null) item { TvRailLink(stringResource(R.string.administration), onOpenAdmin) }
+            item { TvRailLink(stringResource(R.string.about), onOpenAbout) }
         }
         key(selected) {
             Column(

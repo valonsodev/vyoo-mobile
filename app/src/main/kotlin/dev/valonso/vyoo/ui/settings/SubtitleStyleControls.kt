@@ -1,6 +1,7 @@
 package dev.valonso.vyoo.ui.settings
 
 import android.view.HapticFeedbackConstants
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -33,8 +34,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.prefs.SubtitleEdgeStyle
 import dev.valonso.vyoo.data.prefs.SubtitleStyleSettings
 import dev.valonso.vyoo.data.prefs.SubtitleTypefaceStyle
@@ -46,13 +49,15 @@ import dev.valonso.vyoo.ui.components.GroupCard
 import dev.valonso.vyoo.ui.components.SelectionOption
 import dev.valonso.vyoo.ui.components.rememberHapticAction
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.asString
+import dev.valonso.vyoo.util.textOf
 import kotlin.math.roundToInt
 
 /** A color of the subtitle style. The background's opacity is a setting of its own, so it takes no alpha. */
-private enum class StyleColor(val title: String, val presets: List<ColorPreset>, val allowsAlpha: Boolean) {
-    TEXT("Text color", SubtitleColors.TEXT, allowsAlpha = true),
-    OUTLINE("Outline color", SubtitleColors.EDGE, allowsAlpha = true),
-    BACKGROUND("Background color", SubtitleColors.BACKGROUND, allowsAlpha = false),
+private enum class StyleColor(@param:StringRes val title: Int, val presets: List<ColorPreset>, val allowsAlpha: Boolean) {
+    TEXT(R.string.text_color, SubtitleColors.TEXT, allowsAlpha = true),
+    OUTLINE(R.string.outline_color, SubtitleColors.EDGE, allowsAlpha = true),
+    BACKGROUND(R.string.background_color, SubtitleColors.BACKGROUND, allowsAlpha = false),
     ;
 
     fun of(style: SubtitleStyleSettings): Int = when (this) {
@@ -144,9 +149,9 @@ fun SubtitleStyleControlsColumn(
             onDismiss = closeSheet,
         )
         StyleSheet.Edge -> AdaptiveSelectionSheet(
-            title = "Outline & shadow",
+            title = stringResource(R.string.outline_and_shadow),
             options = SubtitleEdgeStyle.entries.map { edge ->
-                SelectionOption(edge.label, selected = edge == style.edgeStyle) {
+                SelectionOption(textOf(edge.label), selected = edge == style.edgeStyle) {
                     onUpdate { it.copy(edgeStyle = edge) }
                     closeSheet()
                 }
@@ -154,7 +159,7 @@ fun SubtitleStyleControlsColumn(
             onDismiss = closeSheet,
         )
         is StyleSheet.PickColor -> ColorPickerSheet(
-            title = sheet.color.title,
+            title = stringResource(sheet.color.title),
             initialArgb = sheet.color.of(style),
             presets = sheet.color.presets,
             allowAlpha = sheet.color.allowsAlpha,
@@ -173,18 +178,18 @@ private fun TypographyGroup(
 ) {
     GroupCard {
         SettingPickerRow(
-            title = "Font",
-            value = style.displayFontName,
+            title = stringResource(R.string.font),
+            value = style.displayFontName.asString(),
             onClick = { onOpenSheet(StyleSheet.Font) },
             modifier = fontRowModifier,
         )
         SettingToggleRow(
-            title = "Bold",
+            title = stringResource(R.string.bold),
             checked = style.bold,
             onToggle = { bold -> onUpdate { it.copy(bold = bold) } },
         )
         SliderSettingRow(
-            title = "Size",
+            title = stringResource(R.string.size),
             valueLabel = percent(style.fontScale),
             value = style.fontScale,
             valueRange = SubtitleStyleSettings.MIN_FONT_SCALE..SubtitleStyleSettings.MAX_FONT_SCALE,
@@ -192,7 +197,7 @@ private fun TypographyGroup(
             onValueChange = { value -> onUpdate { it.copy(fontScale = value) } },
         )
         SliderSettingRow(
-            title = "Vertical position",
+            title = stringResource(R.string.vertical_position),
             valueLabel = percent(style.bottomPaddingFraction),
             value = style.bottomPaddingFraction,
             valueRange = SubtitleStyleSettings.MIN_BOTTOM_PADDING..SubtitleStyleSettings.MAX_BOTTOM_PADDING,
@@ -210,19 +215,19 @@ private fun AppearanceGroup(
 ) {
     val hasBackground = style.backgroundOpacity > MIN_VISIBLE_OPACITY
     val colorRow: @Composable (StyleColor) -> Unit = { color ->
-        ColorSettingRow(color.title, color.of(style), onClick = { onOpenSheet(StyleSheet.PickColor(color)) })
+        ColorSettingRow(stringResource(color.title), color.of(style), onClick = { onOpenSheet(StyleSheet.PickColor(color)) })
     }
     GroupCard {
         colorRow(StyleColor.TEXT)
         SettingPickerRow(
-            title = "Outline & shadow",
-            value = style.edgeStyle.label,
+            title = stringResource(R.string.outline_and_shadow),
+            value = stringResource(style.edgeStyle.label),
             onClick = { onOpenSheet(StyleSheet.Edge) },
         )
         if (style.edgeStyle != SubtitleEdgeStyle.NONE) colorRow(StyleColor.OUTLINE)
         SliderSettingRow(
-            title = "Background opacity",
-            valueLabel = if (hasBackground) percent(style.backgroundOpacity) else "Off",
+            title = stringResource(R.string.background_opacity),
+            valueLabel = if (hasBackground) percent(style.backgroundOpacity) else stringResource(R.string.switch_off),
             value = style.backgroundOpacity,
             valueRange = 0f..1f,
             step = 0.1f,

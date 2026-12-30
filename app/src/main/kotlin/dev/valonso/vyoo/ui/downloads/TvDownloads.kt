@@ -1,5 +1,6 @@
 package dev.valonso.vyoo.ui.downloads
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -52,7 +54,9 @@ import dev.valonso.vyoo.ui.components.pagePadding
 import dev.valonso.vyoo.ui.components.rememberListKeepingFocus
 import dev.valonso.vyoo.ui.components.tvFocusItem
 import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.asString
 import dev.valonso.vyoo.util.formatBytes
+import dev.valonso.vyoo.util.textOf
 
 /** What a row of the page is about. */
 private sealed interface TvDownloadItem {
@@ -130,12 +134,12 @@ internal fun TvDownloads(
     ) {
         item("header") {
             Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                SectionHeader("Downloads")
+                SectionHeader(stringResource(R.string.downloads))
                 StorageBar(usedBytes = downloads.sumOf { it.downloadedBytes }, storage)
             }
         }
-        section("In progress", pending, row)
-        section("On this device", finished, row)
+        section(R.string.downloads_in_progress, pending, row)
+        section(R.string.on_this_device, finished, row)
     }
 
     when (val item = items.find { it.key == menuKey }) {
@@ -149,9 +153,9 @@ internal fun TvDownloads(
     }
     groups.finished.find { it.key == seriesToRemove }?.let { title ->
         ConfirmDialog(
-            title = "Remove ${title.name}?",
-            description = "${title.countLabel()} will be removed from this device, and will still be available on the server.",
-            action = "Remove",
+            title = stringResource(R.string.remove_question, title.name),
+            description = stringResource(R.string.remove_title_description, title.countLabel().asString()),
+            action = stringResource(R.string.remove),
             onConfirm = {
                 onRemoveAll(title.downloads.mapTo(HashSet()) { it.id })
                 seriesToRemove = null
@@ -162,14 +166,14 @@ internal fun TvDownloads(
 }
 
 private fun LazyListScope.section(
-    title: String,
+    @StringRes title: Int,
     items: List<TvDownloadItem>,
     row: @Composable LazyItemScope.(TvDownloadItem) -> Unit,
 ) {
     if (items.isEmpty()) return
-    item(title) {
+    item("section_$title") {
         Text(
-            text = title,
+            text = stringResource(title),
             style = MaterialTheme.typography.titleSmall,
             color = VyooColors.TextMuted,
             modifier = Modifier.padding(top = 8.dp),
@@ -221,7 +225,7 @@ private fun TvDownloadRow(
         }
         AdaptiveIconCircleButton(
             icon = R.drawable.ic_more_vert,
-            contentDescription = "Options",
+            contentDescription = stringResource(R.string.options),
             onClick = onOpenMenu,
             size = 42.dp,
             shape = RoundedCornerShape(6.dp),
@@ -235,10 +239,10 @@ private fun TvDownloadRow(
 private fun RowScope.SeriesContent(title: DownloadedTitle, isExpanded: Boolean) {
     val turn by animateFloatAsState(if (isExpanded) 180f else 0f, label = "seriesChevron")
     DownloadArtwork(title.downloads.first(), Modifier.width(ARTWORK_WIDTH))
-    Titles(title.name, "${title.countLabel()}, ${formatBytes(title.totalBytes)}")
+    Titles(title.name, title.detail().asString())
     Icon(
         painterResource(R.drawable.ic_keyboard_arrow_down),
-        contentDescription = if (isExpanded) "Hide episodes" else "Show episodes",
+        contentDescription = stringResource(if (isExpanded) R.string.hide_episodes else R.string.show_episodes),
         tint = VyooColors.TextMuted,
         modifier = Modifier.padding(end = 6.dp).size(26.dp).rotate(turn),
     )
@@ -254,15 +258,18 @@ private fun RowScope.SingleContent(item: TvDownloadItem.Single) {
         }
     }
     if (download.isCompleted) {
-        return Titles(if (item.withSeason != null) download.episodeTitle(item.withSeason) else download.title, download.finishedDetail())
+        return Titles(
+            if (item.withSeason != null) download.episodeTitle(item.withSeason).asString() else download.title,
+            download.finishedDetail().asString(),
+        )
     }
     val hasFailed = download.status == DownloadState.FAILED
-    Titles(download.showName, download.episodeTitle(withSeason = true).takeIf { download.isEpisode }) {
+    Titles(download.showName, (download.episodeTitle(withSeason = true).takeIf { download.isEpisode })?.asString()) {
         if (download.status.isActive && (download.totalBytes > 0L || download.isConverting)) {
             HairlineProgressBar(download.progressFraction, Modifier.padding(vertical = 3.dp))
         }
         Text(
-            text = download.statusText(),
+            text = download.statusText().asString(),
             style = MaterialTheme.typography.bodySmall,
             color = if (hasFailed) VyooColors.Error else VyooColors.TextMuted,
             maxLines = 1,
@@ -301,15 +308,15 @@ private fun SingleMenu(item: TvDownloadItem.Single, actions: DownloadRowActions,
         ),
         actions = when (download.status) {
             DownloadState.COMPLETED -> listOf(
-                SheetAction("Play", R.drawable.ic_play_arrow) { actions.onPlay(download) },
-                SheetAction("Remove download", R.drawable.ic_delete) { actions.onRemove(download) },
+                SheetAction(textOf(R.string.play), R.drawable.ic_play_arrow) { actions.onPlay(download) },
+                SheetAction(textOf(R.string.remove_download), R.drawable.ic_delete) { actions.onRemove(download) },
             )
             DownloadState.FAILED -> listOf(
-                SheetAction("Retry", R.drawable.ic_refresh) { actions.onRetry(download) },
-                SheetAction("Remove download", R.drawable.ic_delete) { actions.onRemove(download) },
+                SheetAction(textOf(R.string.retry), R.drawable.ic_refresh) { actions.onRetry(download) },
+                SheetAction(textOf(R.string.remove_download), R.drawable.ic_delete) { actions.onRemove(download) },
             )
             DownloadState.QUEUED, DownloadState.PREPARING, DownloadState.DOWNLOADING ->
-                listOf(SheetAction("Cancel download", R.drawable.ic_close) { actions.onCancel(download) })
+                listOf(SheetAction(textOf(R.string.cancel_download), R.drawable.ic_close) { actions.onCancel(download) })
         },
         onDismiss = onDismiss,
     ) { modifier -> DownloadArtwork(download, modifier) }
@@ -318,8 +325,8 @@ private fun SingleMenu(item: TvDownloadItem.Single, actions: DownloadRowActions,
 @Composable
 private fun SeriesMenu(title: DownloadedTitle, onRemove: () -> Unit, onDismiss: () -> Unit) = ActionSheet(
     title = title.name,
-    details = listOf("${title.countLabel()}, ${formatBytes(title.totalBytes)}"),
-    actions = listOf(SheetAction("Remove all episodes", R.drawable.ic_delete, onClick = onRemove)),
+    details = listOf(title.detail()),
+    actions = listOf(SheetAction(textOf(R.string.remove_all_episodes), R.drawable.ic_delete, onClick = onRemove)),
     onDismiss = onDismiss,
 ) { modifier -> DownloadArtwork(title.downloads.first(), modifier) }
 

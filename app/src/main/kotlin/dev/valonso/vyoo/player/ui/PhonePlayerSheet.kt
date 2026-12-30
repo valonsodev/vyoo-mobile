@@ -1,6 +1,7 @@
 package dev.valonso.vyoo.player.ui
 
 import android.view.HapticFeedbackConstants
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -41,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -119,11 +121,16 @@ internal fun PhonePlayerSheet(
                 )
             }
 
-            val options = panelOptions(panel, state, screen.player, subtitlesOffLabel = "Turn off subtitles")
+            val options = panelOptions(
+                panel,
+                state,
+                screen.player,
+                subtitlesOffLabel = stringResource(R.string.turn_off_subtitles),
+            )
             when (panel) {
                 PlayerPanel.AUDIO -> PhoneOptionList(options, onClose = screen::closePanel) {
                     header(panel.title)
-                    if (options.isEmpty()) item(key = "empty") { EmptyMessage(NO_AUDIO_TRACKS) }
+                    if (options.isEmpty()) item(key = "empty") { EmptyMessage(stringResource(R.string.no_alternate_audio_tracks_detected)) }
                 }
                 PlayerPanel.SUBTITLES -> PhoneOptionList(
                     options = options,
@@ -182,7 +189,7 @@ private fun PhoneOptionList(
     }
 }
 
-private fun LazyListScope.header(title: String, detail: String? = null) = item(key = "header") {
+private fun LazyListScope.header(@StringRes title: Int, @StringRes detail: Int? = null) = item(key = "header") {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -191,14 +198,14 @@ private fun LazyListScope.header(title: String, detail: String? = null) = item(k
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            text = title,
+            text = stringResource(title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = VyooColors.TextOnMedia,
         )
         if (detail != null) {
             Text(
-                text = detail,
+                text = stringResource(detail),
                 style = MaterialTheme.typography.bodyMedium,
                 color = VyooColors.TextMuted,
             )
@@ -209,7 +216,7 @@ private fun LazyListScope.header(title: String, detail: String? = null) = item(k
 private fun LazyListScope.qualityScope() = item(key = "quality_scope") {
     PhoneSheetDivider(Modifier.padding(top = 8.dp, bottom = 10.dp))
     Text(
-        text = "Applies to current video",
+        text = stringResource(R.string.applies_to_current_video),
         style = MaterialTheme.typography.bodySmall,
         color = VyooColors.TextMuted,
         modifier = Modifier.padding(horizontal = 18.dp),
@@ -250,7 +257,7 @@ private fun PhoneOptionRow(option: PanelOption, onClick: () -> Unit) {
             if (option.selected) {
                 Icon(
                     painterResource(R.drawable.ic_check),
-                    contentDescription = "Selected",
+                    contentDescription = stringResource(R.string.option_selected),
                     tint = VyooColors.TextOnMedia,
                     modifier = Modifier.size(20.dp),
                 )

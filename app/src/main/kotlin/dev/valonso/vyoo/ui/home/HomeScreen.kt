@@ -30,8 +30,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.db.DownloadEntity
 import dev.valonso.vyoo.data.model.Entry
 import dev.valonso.vyoo.data.model.ShowKind
@@ -53,6 +55,7 @@ import dev.valonso.vyoo.ui.navigation.playOrOpen
 import dev.valonso.vyoo.ui.shell.LocalTopBarInset
 import dev.valonso.vyoo.ui.shell.TopBarOverArtworkEffect
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.asString
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -91,9 +94,9 @@ fun HomeScreen(
         error != null && state.isEmpty -> Box(belowTopBar) {
             DefaultFocusEffect(focusRegistry, RETRY_KEY)
             CenteredMessage(
-                title = "Could not load your library",
-                body = error,
-                actionLabel = "Try again",
+                title = stringResource(R.string.could_not_load_your_library),
+                body = error.asString(),
+                actionLabel = stringResource(R.string.try_again),
                 onAction = viewModel::refresh,
                 actionModifier = Modifier.tvFocusItem(focusRegistry, RETRY_KEY),
                 requestActionFocus = allowFocusRestore,
@@ -254,7 +257,7 @@ private fun HomeShelves(
         if (nextUp.isNotEmpty()) {
             item("next_up") {
                 Shelf(
-                    title = "Continue watching",
+                    title = stringResource(R.string.continue_watching),
                     items = nextUp,
                     itemKey = { _, item -> "$CONTINUE:${item.id}" },
                     focusRegistry = focusRegistry,
@@ -274,7 +277,7 @@ private fun HomeShelves(
         if (state.latestItems.isNotEmpty()) {
             item("latest_entries") {
                 Shelf(
-                    title = "Latest episodes",
+                    title = stringResource(R.string.latest_episodes),
                     items = state.latestItems,
                     itemKey = { _, item -> "$LATEST:${item.id}" },
                     focusRegistry = focusRegistry,
@@ -300,13 +303,13 @@ private fun HomeShelves(
             }
         }
         listOf(
-            Triple(RECENT, "Recently added", state.recentlyAdded),
-            Triple(TOP_RATED, "Top rated", state.topRated),
+            Triple(RECENT, R.string.recently_added, state.recentlyAdded),
+            Triple(TOP_RATED, R.string.top_rated, state.topRated),
         ).forEach { (key, title, shows) ->
             if (shows.isEmpty()) return@forEach
             item(key) {
                 Shelf(
-                    title = title,
+                    title = stringResource(title),
                     items = shows,
                     itemKey = { _, item -> "$key:${item.id}" },
                     focusRegistry = focusRegistry,
@@ -326,13 +329,13 @@ private fun HomeShelves(
         if (state.offlineDownloads.isNotEmpty()) {
             item("downloads") {
                 Shelf(
-                    title = "Downloaded",
+                    title = stringResource(R.string.downloaded),
                     items = state.offlineDownloads.take(MAX_SHELF_DOWNLOADS),
                     itemKey = { _, item -> "$DOWNLOADS:${item.id}" },
                     focusRegistry = focusRegistry,
                     onFocused = { _, backToStart -> onCardFocused(null, backToStart) },
                     spacing = 14.dp,
-                    actionLabel = "View all".takeUnless { isTv },
+                    actionLabel = stringResource(R.string.view_all).takeUnless { isTv },
                     onAction = onOpenDownloads,
                 ) { download, modifier -> OfflineCard(download, onClick = { onPlayOffline(download) }, modifier) }
             }
@@ -340,9 +343,9 @@ private fun HomeShelves(
         if (state.isEmpty && state.latestItems.isEmpty()) {
             item("empty") {
                 StateMessagePanel(
-                    title = "Your library is empty",
-                    body = "Scan media on your Kyoo server, then refresh to see movies and shows here.",
-                    actionLabel = "Refresh",
+                    title = stringResource(R.string.your_library_is_empty),
+                    body = stringResource(R.string.scan_media_on_your_kyoo_server_then),
+                    actionLabel = stringResource(R.string.refresh),
                     onAction = onRefresh,
                     actionModifier = Modifier.tvFocusItem(focusRegistry, RETRY_KEY),
                 )

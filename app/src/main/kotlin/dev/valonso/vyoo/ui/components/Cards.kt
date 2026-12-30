@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -41,8 +42,9 @@ import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.Entry
 import dev.valonso.vyoo.data.model.Show
 import dev.valonso.vyoo.data.model.WatchStatusValue
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.asString
 
 /**
  * Flush rectangular hairline progress bar along the bottom edge of square-cut artwork
@@ -119,7 +121,11 @@ fun AdaptiveFocusCard(
         Surface(
             modifier = modifier
                 .clip(shape)
-                .combinedClickable(onLongClickLabel = "More options", onLongClick = onLongClick, onClick = onClick),
+                .combinedClickable(
+                    onLongClickLabel = stringResource(R.string.more_options),
+                    onLongClick = onLongClick,
+                    onClick = onClick,
+                ),
             shape = shape,
             color = containerColor,
             content = content,
@@ -152,7 +158,7 @@ fun ShowPosterCard(
         subtitle = listOfNotNull(
             show.yearLabel(),
             show.topRatingOutOfTen()?.let { "★ $it" },
-            if (isWatched) "Watched" else null,
+            if (isWatched) stringResource(R.string.watched) else null,
         ).joinToString("   "),
         imageUrl = posterUrl,
         aspectRatio = POSTER_RATIO,
@@ -162,7 +168,7 @@ fun ShowPosterCard(
         modifier = modifier.width(width),
         cardModifier = cardModifier,
     ) {
-        if (show.isCollection) ArtworkBadge("Collection", Modifier.align(Alignment.TopStart).padding(6.dp))
+        if (show.isCollection) ArtworkBadge(stringResource(R.string.collection), Modifier.align(Alignment.TopStart).padding(6.dp))
     }
 }
 
@@ -210,7 +216,7 @@ fun CollectionBackdropCard(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    text = "Collection",
+                    text = stringResource(R.string.collection),
                     style = MaterialTheme.typography.labelSmall,
                     color = VyooColors.TextOnMedia.copy(alpha = 0.78f),
                 )
@@ -235,10 +241,11 @@ fun EntryLandscapeCard(
     modifier: Modifier = Modifier,
     isDownloaded: Boolean = false,
 ) {
-    val title = entry.show?.name ?: entry.displayTitle()
+    val name = entry.displayTitle().asString()
+    val title = entry.show?.name ?: name
     ArtworkCard(
         title = title,
-        subtitle = entry.displayTitle().takeIf { it != title } ?: entry.displayCode() ?: entry.show?.yearLabel(),
+        subtitle = name.takeIf { it != title } ?: entry.displayCode()?.asString() ?: entry.show?.yearLabel(),
         imageUrl = thumbnailUrl,
         aspectRatio = WIDE_RATIO,
         onClick = onClick,
@@ -250,7 +257,7 @@ fun EntryLandscapeCard(
                 .fillMaxSize()
                 .background(Brush.verticalGradient(0.55f to Color.Transparent, 1.0f to Color.Black.copy(alpha = 0.72f))),
         )
-        entry.displayCode()?.let { ArtworkBadge(it, Modifier.align(Alignment.TopStart).padding(7.dp)) }
+        entry.displayCode()?.let { ArtworkBadge(it.asString(), Modifier.align(Alignment.TopStart).padding(7.dp)) }
         if (isDownloaded) DownloadedBadge(Modifier.align(Alignment.TopEnd).padding(7.dp))
         Box(
             modifier = Modifier
@@ -291,7 +298,7 @@ fun ArtworkBadge(text: String, modifier: Modifier = Modifier) {
 internal fun DownloadedBadge(modifier: Modifier = Modifier) {
     Icon(
         painterResource(R.drawable.ic_download_done),
-        contentDescription = "Downloaded",
+        contentDescription = stringResource(R.string.downloaded),
         tint = VyooColors.AccentHover,
         modifier = modifier
             .clip(RoundedCornerShape(3.dp))

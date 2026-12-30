@@ -1,31 +1,33 @@
 package dev.valonso.vyoo.subtitles
 
 import android.graphics.Color
+import androidx.annotation.StringRes
+import dev.valonso.vyoo.R
 
-data class ColorPreset(val name: String, val argb: Int)
+data class ColorPreset(@param:StringRes val name: Int, val argb: Int)
 
 object SubtitleColors {
     val TEXT = listOf(
-        ColorPreset("White", Color.WHITE),
-        ColorPreset("Warm ivory", 0xFFF5F0DC.toInt()),
-        ColorPreset("Yellow", 0xFFFFD84D.toInt()),
-        ColorPreset("Amber", 0xFFE5A93B.toInt()),
-        ColorPreset("Cyan", 0xFF67E8F9.toInt()),
-        ColorPreset("Soft green", 0xFF86EFAC.toInt()),
-        ColorPreset("Silver", 0xFFD1D5DB.toInt()),
+        ColorPreset(R.string.white, Color.WHITE),
+        ColorPreset(R.string.warm_ivory, 0xFFF5F0DC.toInt()),
+        ColorPreset(R.string.yellow, 0xFFFFD84D.toInt()),
+        ColorPreset(R.string.amber, 0xFFE5A93B.toInt()),
+        ColorPreset(R.string.cyan, 0xFF67E8F9.toInt()),
+        ColorPreset(R.string.soft_green, 0xFF86EFAC.toInt()),
+        ColorPreset(R.string.silver, 0xFFD1D5DB.toInt()),
     )
 
     val EDGE = listOf(
-        ColorPreset("Black", Color.BLACK),
-        ColorPreset("Charcoal", 0xFF1E2228.toInt()),
-        ColorPreset("Navy", 0xFF0F172A.toInt()),
-        ColorPreset("White", Color.WHITE),
+        ColorPreset(R.string.black, Color.BLACK),
+        ColorPreset(R.string.charcoal, 0xFF1E2228.toInt()),
+        ColorPreset(R.string.navy, 0xFF0F172A.toInt()),
+        ColorPreset(R.string.white, Color.WHITE),
     )
 
     val BACKGROUND = listOf(
-        ColorPreset("Black", Color.BLACK),
-        ColorPreset("Obsidian", 0xFF121212.toInt()),
-        ColorPreset("Slate", 0xFF1F2937.toInt()),
+        ColorPreset(R.string.black, Color.BLACK),
+        ColorPreset(R.string.obsidian, 0xFF121212.toInt()),
+        ColorPreset(R.string.slate, 0xFF1F2937.toInt()),
     )
 
     /** `#RRGGBB` when opaque, or `#RRGGBBAA`. */

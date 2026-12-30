@@ -21,7 +21,9 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.prefs.AppSettings
 import dev.valonso.vyoo.data.prefs.AssRenderMode
 import dev.valonso.vyoo.data.prefs.DownloadQuality
@@ -29,9 +31,10 @@ import dev.valonso.vyoo.data.prefs.ThemeMode
 import dev.valonso.vyoo.ui.components.GroupCard
 import dev.valonso.vyoo.ui.components.GroupDivider
 import dev.valonso.vyoo.ui.components.rememberHapticAction
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.util.formatBytes
+import dev.valonso.vyoo.util.textOf
 
 @Composable
 internal fun SubtitleSettings(
@@ -42,21 +45,21 @@ internal fun SubtitleSettings(
 ) {
     GroupCard {
         SettingNavigationRow(
-            title = "Subtitle style",
-            subtitle = "Not used for styled ASS subtitles",
+            title = stringResource(R.string.subtitle_style),
+            subtitle = stringResource(R.string.not_used_for_styled_ass_subtitles),
             onClick = onOpenSubtitleStyle,
         )
         GroupDivider()
         SettingChoiceRow(
-            title = "ASS rendering",
-            subtitle = "Switch to compatibility mode if styled subtitles flicker",
+            title = stringResource(R.string.ass_rendering),
+            subtitle = stringResource(R.string.switch_to_compatibility_mode_if_styled_subtitles),
             choices = AssRenderMode.entries,
             current = settings.assRenderMode,
-            label = AssRenderMode::label,
+            label = { textOf(it.label) },
             choiceLabel = { mode ->
                 when (mode) {
-                    AssRenderMode.OVERLAY_OPEN_GL -> "Hardware overlay (OpenGL, HDR-safe)"
-                    AssRenderMode.OVERLAY_CANVAS -> "Compatibility mode (Canvas)"
+                    AssRenderMode.OVERLAY_OPEN_GL -> textOf(R.string.hardware_overlay_opengl_hdr_safe)
+                    AssRenderMode.OVERLAY_CANVAS -> textOf(R.string.compatibility_mode_canvas)
                 }
             },
             onOpenDialog = onOpenDialog,
@@ -64,8 +67,8 @@ internal fun SubtitleSettings(
         )
         GroupDivider()
         SettingToggleRow(
-            title = "Simplify ASS animations",
-            subtitle = "Reduces heavy motion and karaoke tags on slower devices",
+            title = stringResource(R.string.simplify_ass_animations),
+            subtitle = stringResource(R.string.reduces_heavy_motion_and_karaoke_tags_on),
             checked = settings.assDropAnimations,
             onToggle = { enabled -> onUpdate { it.copy(assDropAnimations = enabled) } },
         )
@@ -81,8 +84,8 @@ internal fun InterfaceSettings(settings: AppSettings, onUpdate: ((AppSettings) -
             GroupDivider()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 SettingToggleRow(
-                    title = "Dynamic colors",
-                    subtitle = "Take colors from your wallpaper",
+                    title = stringResource(R.string.dynamic_colors),
+                    subtitle = stringResource(R.string.take_colors_from_your_wallpaper),
                     checked = settings.dynamicColor,
                     onToggle = { enabled -> onUpdate { it.copy(dynamicColor = enabled) } },
                 )
@@ -90,15 +93,15 @@ internal fun InterfaceSettings(settings: AppSettings, onUpdate: ((AppSettings) -
             }
         }
         SettingToggleRow(
-            title = "Show items inside collections",
-            subtitle = "List a collection's titles in the library, not just the collection",
+            title = stringResource(R.string.show_items_inside_collections),
+            subtitle = stringResource(R.string.list_a_collections_titles_in_the_library),
             checked = settings.showCollectionItems,
             onToggle = { enabled -> onUpdate { it.copy(showCollectionItems = enabled) } },
         )
         GroupDivider()
         SettingToggleRow(
-            title = "Original artwork",
-            subtitle = "Prefer original-language posters and backdrops",
+            title = stringResource(R.string.original_artwork),
+            subtitle = stringResource(R.string.prefer_original_language_posters_and_backdrops),
             checked = settings.preferOriginalArtwork,
             onToggle = { enabled -> onUpdate { it.copy(preferOriginalArtwork = enabled) } },
         )
@@ -115,7 +118,7 @@ private fun ThemePicker(current: ThemeMode, onPick: (ThemeMode) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            text = "Theme",
+            text = stringResource(R.string.theme),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -137,7 +140,7 @@ private fun ThemePicker(current: ThemeMode, onPick: (ThemeMode) -> Unit) {
                         inactiveBorderColor = MaterialTheme.colorScheme.outlineVariant,
                     ),
                 ) {
-                    Text(mode.label, maxLines = 1)
+                    Text(stringResource(mode.label), maxLines = 1)
                 }
             }
         }
@@ -165,31 +168,31 @@ internal fun StorageSettings(
     }
     GroupCard {
         SettingToggleRow(
-            title = "Offline mode",
-            subtitle = "Show only downloads and don't contact the server",
+            title = stringResource(R.string.offline_mode),
+            subtitle = stringResource(R.string.show_only_downloads_and_dont_contact_the),
             checked = settings.offlineMode,
             onToggle = { enabled -> onUpdate { it.copy(offlineMode = enabled) } },
         )
         GroupDivider()
         SettingToggleRow(
-            title = "Wi-Fi only downloads",
-            subtitle = "Wait for Wi-Fi before downloading",
+            title = stringResource(R.string.wi_fi_only_downloads),
+            subtitle = stringResource(R.string.wait_for_wi_fi_before_downloading),
             checked = settings.wifiOnlyDownloads,
             onToggle = { enabled -> onUpdate { it.copy(wifiOnlyDownloads = enabled) } },
         )
         GroupDivider()
         SettingChoiceRow(
-            title = "Download quality",
+            title = stringResource(R.string.download_quality),
             choices = DownloadQuality.entries,
             current = settings.downloadQuality,
-            label = DownloadQuality::label,
+            label = { textOf(it.label) },
             onOpenDialog = onOpenDialog,
             onPick = { picked -> onUpdate { it.copy(downloadQuality = picked) } },
         )
         GroupDivider()
         SettingActionRow(
-            title = "Clear cache",
-            subtitle = "Cached artwork and subtitle fonts",
+            title = stringResource(R.string.clear_cache),
+            subtitle = stringResource(R.string.cached_artwork_and_subtitle_fonts),
             trailingText = formatBytes(storage.cacheBytes),
             onClick = { onOpenDialog(SettingsDialog.ClearCache) },
             modifier = Modifier.focusRequester(clearCacheFocus),
@@ -197,7 +200,7 @@ internal fun StorageSettings(
         if (hasDownloads) {
             GroupDivider()
             SettingActionRow(
-                title = "Delete all downloads",
+                title = stringResource(R.string.delete_all_downloads),
                 trailingText = formatBytes(storage.downloadsBytes),
                 destructive = true,
                 onClick = { onOpenDialog(SettingsDialog.DeleteDownloads) },

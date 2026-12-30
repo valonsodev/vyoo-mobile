@@ -72,7 +72,7 @@ class ServerRepository(
     /** Asks whether the code was approved, and signs in once it was. */
     suspend fun pollDeviceLogin(server: ServerCandidate, deviceCode: String, deviceName: String): DevicePollResult {
         val result = authFor(server).pollDeviceLogin(deviceCode, deviceName)
-        if (result is DevicePollResult.Approved) save(server, result.token, fallbackUsername = "Account")
+        if (result is DevicePollResult.Approved) save(server, result.token, fallbackUsername = null)
         return result
     }
 

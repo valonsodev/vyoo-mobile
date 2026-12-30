@@ -1,22 +1,27 @@
 package dev.valonso.vyoo.data.prefs
 
 import android.graphics.Color
+import androidx.annotation.StringRes
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.ChapterKind
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asText
+import dev.valonso.vyoo.util.textOf
 import kotlinx.serialization.Serializable
 
-enum class ThemeMode(val label: String) {
-    SYSTEM("System"),
-    DARK("Dark"),
-    LIGHT("Light"),
+enum class ThemeMode(@param:StringRes val label: Int) {
+    SYSTEM(R.string.theme_system),
+    DARK(R.string.theme_dark),
+    LIGHT(R.string.theme_light),
 }
 
-enum class StreamQualityPreference(val label: String, val maxHeight: Int?) {
-    ORIGINAL("Original (Direct Play)", null),
-    HLS_AUTO("HLS Auto", null),
-    HLS_1080P("1080p", 1080),
-    HLS_720P("720p", 720),
-    HLS_480P("480p", 480),
-    HLS_360P("360p", 360),
+enum class StreamQualityPreference(@param:StringRes val label: Int, val maxHeight: Int?) {
+    ORIGINAL(R.string.original_direct_play, null),
+    HLS_AUTO(R.string.hls_auto, null),
+    HLS_1080P(R.string.quality_1080p, 1080),
+    HLS_720P(R.string.quality_720p, 720),
+    HLS_480P(R.string.quality_480p, 480),
+    HLS_360P(R.string.quality_360p, 360),
     ;
 
     val isDirectPlay: Boolean get() = this == ORIGINAL
@@ -26,17 +31,17 @@ enum class StreamQualityPreference(val label: String, val maxHeight: Int?) {
  * The quality to download in: the file as it is, or one the server converts it to first. [ASK]
  * picks each time. [apiValue] is what the web app and transcoder call it.
  */
-enum class DownloadQuality(val apiValue: String, val label: String, val height: Int?) {
-    ASK("ask", "Ask every time", null),
-    ORIGINAL("original", "Original file", null),
-    Q8K("8k", "8K", 4320),
-    Q4K("4k", "4K", 2160),
-    Q1440("1440p", "1440p", 1440),
-    Q1080("1080p", "1080p", 1080),
-    Q720("720p", "720p", 720),
-    Q480("480p", "480p", 480),
-    Q360("360p", "360p", 360),
-    Q240("240p", "240p", 240),
+enum class DownloadQuality(val apiValue: String, @param:StringRes val label: Int, val height: Int?) {
+    ASK("ask", R.string.ask_every_time, null),
+    ORIGINAL("original", R.string.original_file, null),
+    Q8K("8k", R.string.quality_8k, 4320),
+    Q4K("4k", R.string.quality_4k, 2160),
+    Q1440("1440p", R.string.quality_1440p, 1440),
+    Q1080("1080p", R.string.quality_1080p, 1080),
+    Q720("720p", R.string.quality_720p, 720),
+    Q480("480p", R.string.quality_480p, 480),
+    Q360("360p", R.string.quality_360p, 360),
+    Q240("240p", R.string.quality_240p, 240),
     ;
 
     companion object {
@@ -48,11 +53,11 @@ enum class DownloadQuality(val apiValue: String, val label: String, val height: 
 }
 
 /** What to do with a skippable chapter. [apiValue] is what the web app calls it. */
-enum class ChapterSkipBehavior(val apiValue: String, val label: String) {
-    SHOW_BUTTON("showSkipButton", "Show button"),
-    AUTO_SKIP("autoSkip", "Auto-skip"),
-    AUTO_SKIP_EXCEPT_FIRST("autoSkipExceptFirstAppearance", "After first"),
-    DISABLED("disabled", "Off"),
+enum class ChapterSkipBehavior(val apiValue: String, @param:StringRes val label: Int) {
+    SHOW_BUTTON("showSkipButton", R.string.show_button),
+    AUTO_SKIP("autoSkip", R.string.auto_skip),
+    AUTO_SKIP_EXCEPT_FIRST("autoSkipExceptFirstAppearance", R.string.after_first),
+    DISABLED("disabled", R.string.switch_off),
     ;
 
     companion object {
@@ -62,31 +67,31 @@ enum class ChapterSkipBehavior(val apiValue: String, val label: String) {
     }
 }
 
-enum class AssRenderMode(val label: String) {
-    OVERLAY_OPEN_GL("Hardware overlay"),
-    OVERLAY_CANVAS("Compatibility mode"),
+enum class AssRenderMode(@param:StringRes val label: Int) {
+    OVERLAY_OPEN_GL(R.string.hardware_overlay),
+    OVERLAY_CANVAS(R.string.compatibility_mode),
 }
 
-enum class SeekAcceleration(val label: String) {
-    OFF("Off (fixed step)"),
-    GENTLE("Gentle"),
-    NORMAL("Normal"),
-    FAST("Fast"),
+enum class SeekAcceleration(@param:StringRes val label: Int) {
+    OFF(R.string.off_fixed_step),
+    GENTLE(R.string.gentle),
+    NORMAL(R.string.normal),
+    FAST(R.string.fast),
 }
 
-enum class SubtitleEdgeStyle(val label: String) {
-    OUTLINE("Outline"),
-    DROP_SHADOW("Drop shadow"),
-    NONE("None"),
-    RAISED("Raised"),
-    DEPRESSED("Depressed"),
+enum class SubtitleEdgeStyle(@param:StringRes val label: Int) {
+    OUTLINE(R.string.outline),
+    DROP_SHADOW(R.string.drop_shadow),
+    NONE(R.string.none),
+    RAISED(R.string.raised),
+    DEPRESSED(R.string.depressed),
 }
 
-enum class SubtitleTypefaceStyle(val label: String) {
-    SANS_SERIF("Sans-serif"),
-    SERIF("Serif"),
-    MONOSPACE("Monospace"),
-    CUSTOM("Custom font"),
+enum class SubtitleTypefaceStyle(@param:StringRes val label: Int) {
+    SANS_SERIF(R.string.sans_serif),
+    SERIF(R.string.serif),
+    MONOSPACE(R.string.monospace),
+    CUSTOM(R.string.custom_font),
 }
 
 @Serializable
@@ -103,11 +108,11 @@ data class SubtitleStyleSettings(
     val customFontPath: String? = null,
     val customFontName: String? = null,
 ) {
-    val displayFontName: String
+    val displayFontName: UiText
         get() = if (typeface == SubtitleTypefaceStyle.CUSTOM && !customFontName.isNullOrBlank()) {
-            customFontName
+            customFontName.asText()
         } else {
-            typeface.label
+            textOf(typeface.label)
         }
 
     /** These settings with every value in its allowed range. */

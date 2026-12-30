@@ -28,12 +28,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.prefs.SubtitleEdgeStyle
 import dev.valonso.vyoo.data.prefs.SubtitleStyleSettings
 import dev.valonso.vyoo.data.prefs.SubtitleTypefaceStyle
@@ -60,7 +62,7 @@ fun SubtitleSampleCue(
             .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
         Text(
-            text = "Even in the darkest theater,\nthe right words stay clear.",
+            text = stringResource(R.string.even_in_the_darkest_theater_the_right),
             style = TextStyle(
                 fontFamily = subtitleFontFamily(style),
                 fontWeight = fontWeight,
@@ -161,7 +163,7 @@ fun SubtitleStylePreviewBox(
         PositionedSubtitleSample(style, Modifier.fillMaxSize(), onMove = onDragPosition)
         if (onDragPosition != null) {
             Text(
-                text = "Drag to position",
+                text = stringResource(R.string.drag_to_position),
                 style = MaterialTheme.typography.labelSmall,
                 color = VyooColors.TextMuted.copy(alpha = 0.72f),
                 modifier = Modifier

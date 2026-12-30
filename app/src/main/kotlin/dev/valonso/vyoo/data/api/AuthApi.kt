@@ -1,5 +1,6 @@
 package dev.valonso.vyoo.data.api
 
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.HttpMethod.DELETE
 import dev.valonso.vyoo.data.api.HttpMethod.PATCH
 import dev.valonso.vyoo.data.api.HttpMethod.POST
@@ -11,6 +12,7 @@ import dev.valonso.vyoo.data.model.DeviceLoginResponse
 import dev.valonso.vyoo.data.model.OidcLinkUrl
 import dev.valonso.vyoo.data.model.ServerAuthInfo
 import dev.valonso.vyoo.data.model.SessionResponse
+import dev.valonso.vyoo.util.textOf
 import dev.zacsweers.metro.Inject
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -48,10 +50,10 @@ class AuthApi(private val http: KyooHttp) {
             throw KyooApiException(
                 e.statusCode,
                 when (e.statusCode) {
-                    403 -> "Incorrect password."
-                    404 -> "No account matches \"$login\"."
-                    422 -> "This account uses SSO/OIDC — sign in with a TV/device code instead."
-                    else -> e.message
+                    403 -> textOf(R.string.incorrect_password)
+                    404 -> textOf(R.string.no_account_matches, login)
+                    422 -> textOf(R.string.this_account_uses_sso_oidc_sign_in)
+                    else -> e.text
                 },
             )
         }

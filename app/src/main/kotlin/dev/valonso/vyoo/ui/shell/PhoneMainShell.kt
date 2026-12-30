@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.valonso.vyoo.R
@@ -95,7 +96,7 @@ internal fun PhoneMainShell(
                     selected = activeTab == tab,
                     onClick = { onSelectTab(tab) },
                     icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                    label = { Text(tab.label, maxLines = 1) },
+                    label = { Text(stringResource(tab.label), maxLines = 1) },
                 )
             }
         },
@@ -113,7 +114,7 @@ internal fun PhoneMainShell(
             modifier = topBarScroll?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier,
             topBar = {
                 MainTopBar(
-                    serverLabel = serverName?.let { if (isOffline) "Offline" else it },
+                    serverLabel = serverName?.let { if (isOffline) stringResource(R.string.offline) else it },
                     isOffline = isOffline,
                     isOverArtwork = topBarOverlay.isOverArtwork,
                     scrollBehavior = topBarScroll,
@@ -212,8 +213,8 @@ private fun MainTopBar(
             }
         },
         actions = {
-            IconButton(onOpenSearch) { Icon(painterResource(R.drawable.ic_search), contentDescription = "Search") }
-            IconButton(onOpenSettings) { Icon(painterResource(R.drawable.ic_settings), contentDescription = "Settings") }
+            IconButton(onOpenSearch) { Icon(painterResource(R.drawable.ic_search), contentDescription = stringResource(R.string.search)) }
+            IconButton(onOpenSettings) { Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.settings)) }
         },
     )
 }
@@ -232,7 +233,7 @@ private fun ServerSheet(
     AdaptiveSheet(onDismiss) {
         Column(Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
             Text(
-                text = "Servers",
+                text = stringResource(R.string.servers),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
@@ -256,7 +257,7 @@ private fun ServerSheet(
             )
             Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AdaptiveActionButton(
-                    text = "Add server",
+                    text = stringResource(R.string.add_server),
                     primary = true,
                     onClick = {
                         onDismiss()
@@ -264,7 +265,7 @@ private fun ServerSheet(
                     },
                 )
                 AdaptiveActionButton(
-                    text = if (isOffline) "Go online" else "Offline mode",
+                    text = stringResource(if (isOffline) R.string.go_online else R.string.offline_mode),
                     primary = false,
                     onClick = {
                         onSetOfflineMode(!isOffline)

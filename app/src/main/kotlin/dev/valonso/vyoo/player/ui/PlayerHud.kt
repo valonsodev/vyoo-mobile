@@ -28,6 +28,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,8 +38,9 @@ import dev.valonso.vyoo.R
 import dev.valonso.vyoo.player.PlaybackProgress
 import dev.valonso.vyoo.player.PlayerUiState
 import dev.valonso.vyoo.ui.components.AdaptiveIconCircleButton
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.asString
 import java.util.Date
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
@@ -102,17 +104,20 @@ private fun TopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        TopBarButton(R.drawable.ic_arrow_back, "Exit player", onExit)
+        TopBarButton(R.drawable.ic_arrow_back, stringResource(R.string.exit_player), onExit)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(
-                text = state.title,
+                text = state.title.asString(),
                 style = with(MaterialTheme.typography) { if (isLandscape) titleMedium else titleSmall },
                 fontWeight = FontWeight.SemiBold,
                 color = VyooColors.TextOnMedia,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            val details = listOfNotNull(state.subtitle, "Offline".takeIf { state.isOffline }).joinToString("   ")
+            val details = listOfNotNull(
+                state.subtitle?.asString(),
+                stringResource(R.string.offline).takeIf { state.isOffline },
+            ).joinToString("   ")
             if (details.isNotBlank()) {
                 Text(
                     text = details,
@@ -124,8 +129,8 @@ private fun TopBar(
             }
         }
         if (!isTv) {
-            TopBarButton(R.drawable.ic_lock, "Lock controls", onLock)
-            TopBarButton(R.drawable.ic_picture_in_picture_alt, "Picture in picture", onEnterPip)
+            TopBarButton(R.drawable.ic_lock, stringResource(R.string.lock_controls), onLock)
+            TopBarButton(R.drawable.ic_picture_in_picture_alt, stringResource(R.string.enter_picture_in_picture), onEnterPip)
         } else if (state.durationMs > 0L) {
             EndsAtTime(progressFlow, state.durationMs, state.playbackSpeed)
         }
@@ -170,21 +175,21 @@ private fun CenterControls(
         if (isTv && state.hasPrevious) {
             PlayerIconButton(
                 icon = R.drawable.ic_skip_previous,
-                contentDescription = "Previous episode",
+                contentDescription = stringResource(R.string.previous_episode),
                 onClick = screen.player::playPreviousEpisode,
                 size = sideSize,
             )
         }
         PlayerIconButton(
             icon = R.drawable.ic_replay,
-            contentDescription = "Rewind ${state.settings.seekBackSeconds}s",
+            contentDescription = stringResource(R.string.rewind_s, state.settings.seekBackSeconds),
             onClick = { screen.seekStep(isForward = false) },
             size = sideSize,
         )
         // Shows the spinner inside while loading instead of making way for it, to keep the TV focus.
         PlayerIconButton(
             icon = if (state.showsPause) R.drawable.ic_pause else R.drawable.ic_play_arrow,
-            contentDescription = if (state.showsPause) "Pause" else "Play",
+            contentDescription = stringResource(if (state.showsPause) R.string.pause else R.string.play),
             onClick = screen::togglePlayPause,
             size = if (isLandscape) 62.dp else 56.dp,
             iconSize = if (isLandscape) 32.dp else 28.dp,
@@ -196,7 +201,7 @@ private fun CenterControls(
         )
         PlayerIconButton(
             icon = R.drawable.ic_forward_media,
-            contentDescription = "Forward ${state.settings.seekForwardSeconds}s",
+            contentDescription = stringResource(R.string.forward_s, state.settings.seekForwardSeconds),
             onClick = { screen.seekStep(isForward = true) },
             size = sideSize,
             modifier = if (state.hasNext) Modifier else lastControl,
@@ -204,7 +209,7 @@ private fun CenterControls(
         if (isTv && state.hasNext) {
             PlayerIconButton(
                 icon = R.drawable.ic_skip_next,
-                contentDescription = "Next episode",
+                contentDescription = stringResource(R.string.next_episode),
                 onClick = screen.player::playNextEpisode,
                 size = sideSize,
                 modifier = lastControl,
@@ -253,7 +258,7 @@ private fun EndsAtTime(progressFlow: StateFlow<PlaybackProgress>, durationMs: Lo
         }
     }
     Text(
-        text = "Ends at $endsAt",
+        text = stringResource(R.string.ends_at, endsAt),
         style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
         color = VyooColors.TextOnMedia.copy(alpha = 0.78f),
         maxLines = 1,

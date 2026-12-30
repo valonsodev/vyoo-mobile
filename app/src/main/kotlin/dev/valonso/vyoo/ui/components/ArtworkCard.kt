@@ -22,13 +22,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.valonso.vyoo.R
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
 
 const val POSTER_RATIO = 2f / 3f
 const val WIDE_RATIO = 16f / 9f
@@ -88,7 +89,7 @@ fun ArtworkCard(
                     )
                 }
             }
-            if (onMore != null && !LocalIsTv.current) MoreButton("Options for $title", onMore)
+            if (onMore != null && !LocalIsTv.current) MoreButton(stringResource(R.string.options_for, title), onMore)
         }
     }
 }

@@ -4,13 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.valonso.vyoo.data.model.ChapterInfo
 import dev.valonso.vyoo.data.prefs.StreamQualityPreference
-import dev.valonso.vyoo.player.VyooPlayerController
 import dev.valonso.vyoo.player.PlaybackProgress
 import dev.valonso.vyoo.player.PlayerUiState
 import dev.valonso.vyoo.player.SelectableTrack
+import dev.valonso.vyoo.player.VyooPlayerController
+import dev.valonso.vyoo.util.asString
 import dev.valonso.vyoo.util.formatDurationSeconds
 import kotlinx.coroutines.flow.StateFlow
 
@@ -22,9 +24,6 @@ internal class PanelOption(
     val time: String? = null,
     val onSelect: () -> Unit,
 )
-
-internal const val NO_AUDIO_TRACKS = "No alternate audio tracks detected."
-internal const val SUBTITLE_STYLE_SCOPE = "Doesn't apply to ASS"
 
 /** What there is to choose from in [panel]; nothing for the panels that aren't lists. */
 @Composable
@@ -45,14 +44,18 @@ internal fun panelOptions(
         ) { player.selectSubtitleTrack(track) }
     }
     PlayerPanel.QUALITY -> StreamQualityPreference.entries.map { quality ->
-        PanelOption(quality.name, quality.label, quality == state.currentQuality) { player.selectQuality(quality) }
+        PanelOption(
+            quality.name,
+            stringResource(quality.label),
+            quality == state.currentQuality,
+        ) { player.selectQuality(quality) }
     }
     PlayerPanel.CHAPTERS -> {
         val current = currentChapters(state.chapters, player.progress)
         state.chapters.mapIndexed { index, chapter ->
             PanelOption(
                 key = index,
-                label = chapter.displayName(),
+                label = chapter.displayName().asString(),
                 selected = index in current,
                 time = formatDurationSeconds(chapter.startMs / 1000L),
             ) { player.seekTo(chapter.startMs) }

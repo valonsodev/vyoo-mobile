@@ -10,6 +10,7 @@ import dev.valonso.vyoo.data.model.Show
 import dev.valonso.vyoo.data.model.ShowKind
 import dev.valonso.vyoo.data.model.UnmatchedVideo
 import dev.valonso.vyoo.data.model.VideoGuess
+import dev.valonso.vyoo.english
 import dev.valonso.vyoo.show
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonElement
@@ -20,7 +21,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class AdminApiTest {
     @get:Rule
     val server = TestServer()
@@ -76,7 +80,7 @@ class AdminApiTest {
             }
         }
         val stream = api.streams().single()
-        assertEquals("Show S1 E2", stream.title())
+        assertEquals("Show S1 E2", stream.title().english)
         assertTrue(stream.videos[0].heads[0].isRunning)
         assertEquals("720p", stream.viewers[0].video?.quality)
 
@@ -110,7 +114,7 @@ class AdminApiTest {
         val api = admin { 422 to """{"status":422,"message":"Some entries to link do not exist."}""" }
         val video = UnmatchedVideo("v1", guess = VideoGuess(episodes = listOf(GuessedEpisode(9, 9))))
         val error = runCatching { api.linkVideo(video, show("Show", ShowKind.SERIE)) }.exceptionOrNull()
-        assertEquals("Show has no such episode. Check the season and episode numbers.", error?.message)
+        assertEquals("Show has no such episode. Check the season and episode numbers.", (error as KyooApiException).text.english)
     }
 
     @Test

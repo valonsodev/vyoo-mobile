@@ -1,7 +1,9 @@
 package dev.valonso.vyoo.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import dev.valonso.vyoo.data.model.Page
+import dev.valonso.vyoo.util.UiText
 import dev.valonso.vyoo.util.runSuspendCatching
 import dev.valonso.vyoo.util.userMessage
 import kotlinx.coroutines.CoroutineScope
@@ -24,7 +26,7 @@ data class Paged<T>(
     val isLoadingMore: Boolean = false,
     /** Whether the first page has ever been answered, with items or an error. */
     val hasLoaded: Boolean = false,
-    val error: String? = null,
+    val error: UiText? = null,
 ) {
     /** Nothing to show yet: the time for a skeleton or a spinner. */
     val isInitialLoading: Boolean get() = isLoading && items.isEmpty()
@@ -48,7 +50,7 @@ interface PagedList<T> {
 class Pager<T>(
     private val scope: CoroutineScope,
     private val key: (T) -> Any,
-    private val errorMessage: String,
+    @param:StringRes private val errorMessage: Int,
     private val fetch: suspend (next: String?) -> Page<T>,
 ) : PagedList<T> {
     private val _state = MutableStateFlow(Paged<T>())

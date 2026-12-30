@@ -11,8 +11,10 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.ShowKind
 import dev.valonso.vyoo.data.model.WatchStatusValue
 import dev.valonso.vyoo.di.graphViewModel
@@ -40,9 +42,19 @@ fun WatchlistScreen(
     if (state.isOffline || !state.isSignedIn) {
         DefaultFocusEffect(focusRegistry, UNAVAILABLE_KEY)
         if (state.isOffline) {
-            FocusableMessage("Watchlist is offline", "Turn off offline mode to browse your server.", focusRegistry, UNAVAILABLE_KEY)
+            FocusableMessage(
+                stringResource(R.string.watchlist_is_offline),
+                stringResource(R.string.turn_off_offline_mode_to_browse_your),
+                focusRegistry,
+                UNAVAILABLE_KEY,
+            )
         } else {
-            FocusableMessage("No watchlist for guests", "Sign in to an account to keep one.", focusRegistry, UNAVAILABLE_KEY)
+            FocusableMessage(
+                stringResource(R.string.no_watchlist_for_guests),
+                stringResource(R.string.sign_in_to_an_account_to_keep),
+                focusRegistry,
+                UNAVAILABLE_KEY,
+            )
         }
         return
     }
@@ -53,15 +65,15 @@ fun WatchlistScreen(
         gridState = key(state.selectedStatus) { rememberLazyGridState() },
         focusPrefix = "wl_show",
         firstChipKey = "wl_all",
-        errorTitle = "Watchlist unavailable",
+        errorTitle = stringResource(R.string.watchlist_unavailable),
         onReload = viewModel::reload,
         onOpen = { onOpenShow(it.kind, it.slug) },
         focusRegistry = focusRegistry,
         allowFocusRestore = allowFocusRestore,
         empty = {
             CenteredMessage(
-                title = "Nothing in your watchlist",
-                body = "Mark movies or shows as Watching, Plan to watch, or Completed on any detail page.",
+                title = stringResource(R.string.nothing_in_your_watchlist),
+                body = stringResource(R.string.mark_movies_or_shows_as_watching_plan),
             )
         },
     ) { chipRegistry, firstChipFocus ->
@@ -84,7 +96,7 @@ private fun StatusChips(
     ) {
         item("all") {
             AdaptiveChip(
-                label = "All",
+                label = stringResource(R.string.filter_all),
                 selected = selected == null,
                 onClick = { onSelect(null) },
                 modifier = Modifier.focusRequester(firstChipFocus).tvFocusItem(focusRegistry, "wl_all"),
@@ -92,14 +104,14 @@ private fun StatusChips(
         }
         items(WatchStatusValue.entries, key = { it.name }) { status ->
             AdaptiveChip(
-                label = status.label,
+                label = stringResource(status.label),
                 selected = selected == status,
                 onClick = { onSelect(status) },
                 modifier = Modifier.tvFocusItem(focusRegistry, "wl_${status.name}"),
             )
         }
         // On TV, history has its own place in the sidebar.
-        if (!isTv) item("history") { AdaptiveChip(label = "History", selected = false, onClick = onOpenHistory) }
+        if (!isTv) item("history") { AdaptiveChip(label = stringResource(R.string.history), selected = false, onClick = onOpenHistory) }
     }
 }
 

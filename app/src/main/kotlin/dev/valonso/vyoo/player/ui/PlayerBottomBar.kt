@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -58,9 +59,13 @@ import dev.valonso.vyoo.player.PlayerUiState
 import dev.valonso.vyoo.player.VideoAspectMode
 import dev.valonso.vyoo.ui.components.TvAccentButton
 import dev.valonso.vyoo.ui.components.rememberHapticAction
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asString
+import dev.valonso.vyoo.util.asText
 import dev.valonso.vyoo.util.formatDurationSeconds
+import dev.valonso.vyoo.util.textOf
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 
@@ -237,7 +242,7 @@ private fun PhoneViewButtons(
     ) {
         PlayerIconButton(
             icon = R.drawable.ic_aspect_ratio,
-            contentDescription = "Aspect ratio (${aspectMode.label})",
+            contentDescription = stringResource(R.string.aspect_ratio_description, stringResource(aspectMode.label)),
             size = 34.dp,
             iconSize = 18.dp,
             containerColor = if (aspectChanged) {
@@ -250,7 +255,7 @@ private fun PhoneViewButtons(
         )
         PlayerIconButton(
             icon = if (isLandscape) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen,
-            contentDescription = if (isLandscape) "Exit landscape" else "Rotate to landscape",
+            contentDescription = stringResource(if (isLandscape) R.string.exit_landscape else R.string.rotate_to_landscape),
             size = 34.dp,
             iconSize = 19.dp,
             containerColor = Color.Black.copy(alpha = 0.45f),
@@ -303,11 +308,11 @@ private fun LazyListScope.actions(
     isLandscape: Boolean,
     enabled: Boolean,
 ) {
-    fun menuPill(panel: PlayerPanel, @DrawableRes icon: Int, label: String, active: Boolean = false) =
+    fun menuPill(panel: PlayerPanel, @DrawableRes icon: Int, label: UiText, active: Boolean = false) =
         item(key = panel.name) {
             ActionPill(
                 icon = icon,
-                label = label,
+                label = label.asString(),
                 active = active,
                 enabled = enabled,
                 onClick = { screen.panel = panel },
@@ -318,7 +323,7 @@ private fun LazyListScope.actions(
     fun nextPill() = item(key = "next") {
         ActionPill(
             icon = R.drawable.ic_skip_next,
-            label = "Next",
+            label = stringResource(R.string.next),
             active = false,
             enabled = enabled,
             onClick = screen.player::playNextEpisode,
@@ -327,33 +332,35 @@ private fun LazyListScope.actions(
 
     // TV has the next episode among its center controls.
     val hasNextPill = !screen.isTv && state.hasNext
-    if (state.hasEpisodes) menuPill(PlayerPanel.EPISODES, R.drawable.ic_video_library, "Episodes")
+    if (state.hasEpisodes) menuPill(PlayerPanel.EPISODES, R.drawable.ic_video_library, textOf(R.string.episodes))
     // Upright, the last ones are out of sight until the row is scrolled.
     if (hasNextPill && !isLandscape) nextPill()
     val speedChanged = !isSameSpeed(state.playbackSpeed, 1f)
     menuPill(
         panel = PlayerPanel.SPEED,
         icon = R.drawable.ic_speed,
-        label = if (speedChanged) formatSpeedShort(state.playbackSpeed) else "Speed",
+        label = if (speedChanged) formatSpeedShort(state.playbackSpeed).asText() else textOf(R.string.speed),
         active = speedChanged,
     )
-    menuPill(PlayerPanel.AUDIO, R.drawable.ic_music_note, "Audio")
+    menuPill(PlayerPanel.AUDIO, R.drawable.ic_music_note, textOf(R.string.audio))
     menuPill(
         panel = PlayerPanel.SUBTITLES,
         icon = R.drawable.ic_subtitles,
-        label = if (state.subtitlesDisabled) "Subs off" else "Subtitles",
+        label = textOf(if (state.subtitlesDisabled) R.string.subs_off else R.string.subtitles),
         active = !state.subtitlesDisabled,
     )
-    if (state.chapters.isNotEmpty()) menuPill(PlayerPanel.CHAPTERS, R.drawable.ic_toc, "Chapters")
+    if (state.chapters.isNotEmpty()) menuPill(PlayerPanel.CHAPTERS, R.drawable.ic_toc, textOf(R.string.chapters))
     if (!state.isOffline) {
         menuPill(
             panel = PlayerPanel.QUALITY,
             icon = R.drawable.ic_high_quality,
-            label = when (state.currentQuality) {
-                StreamQualityPreference.ORIGINAL -> "Original"
-                StreamQualityPreference.HLS_AUTO -> "Auto"
-                else -> state.currentQuality.label
-            },
+            label = textOf(
+                when (state.currentQuality) {
+                    StreamQualityPreference.ORIGINAL -> R.string.original
+                    StreamQualityPreference.HLS_AUTO -> R.string.auto
+                    else -> state.currentQuality.label
+                },
+            ),
             active = !state.currentQuality.isDirectPlay,
         )
     }
@@ -362,7 +369,7 @@ private fun LazyListScope.actions(
         item(key = "aspect") {
             ActionPill(
                 icon = R.drawable.ic_aspect_ratio,
-                label = state.aspectMode.label.substringBefore(" "),
+                label = stringResource(state.aspectMode.label).substringBefore(" "),
                 active = state.aspectMode != VideoAspectMode.FIT,
                 enabled = enabled,
                 onClick = screen.player::cycleAspectMode,

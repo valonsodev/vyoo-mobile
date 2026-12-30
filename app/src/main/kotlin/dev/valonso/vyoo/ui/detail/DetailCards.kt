@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -27,7 +28,9 @@ import dev.valonso.vyoo.ui.components.ArtworkCard
 import dev.valonso.vyoo.ui.components.PersonPortrait
 import dev.valonso.vyoo.ui.components.WIDE_RATIO
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.asString
 import dev.valonso.vyoo.util.formatRuntimeMinutes
+import dev.valonso.vyoo.util.staffRoleLabel
 
 @Composable
 internal fun ExtraDetailCard(
@@ -36,9 +39,10 @@ internal fun ExtraDetailCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val kind = stringResource(extra.kindLabel())
     ArtworkCard(
-        title = extra.name.ifBlank { extra.kindLabel() },
-        subtitle = listOfNotNull(extra.kindLabel(), formatRuntimeMinutes(extra.runtime)).joinToString(", "),
+        title = extra.name.ifBlank { kind },
+        subtitle = listOfNotNull(kind, formatRuntimeMinutes(extra.runtime)?.asString()).joinToString(", "),
         imageUrl = LocalArtwork.current.image(
             extra.thumbnail,
             if (LocalIsTv.current) ImageQuality.MEDIUM else ImageQuality.LOW,
@@ -48,7 +52,7 @@ internal fun ExtraDetailCard(
         progress = extra.progress?.progressFraction ?: 0f,
         modifier = modifier.width(width),
     ) {
-        ArtworkBadge(extra.kindLabel(), Modifier.align(Alignment.TopStart).padding(6.dp))
+        ArtworkBadge(kind, Modifier.align(Alignment.TopStart).padding(6.dp))
     }
 }
 
@@ -81,7 +85,7 @@ internal fun StaffCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            val sub = role.character?.name?.takeIf { it.isNotBlank() } ?: role.kind
+            val sub = role.character?.name?.takeIf { it.isNotBlank() } ?: staffRoleLabel(role.kind)?.asString().orEmpty()
             if (sub.isNotBlank()) {
                 Text(
                     text = sub,

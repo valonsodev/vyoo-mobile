@@ -10,15 +10,16 @@ import dev.valonso.vyoo.data.model.Show
 import dev.valonso.vyoo.data.model.StaffRole
 import dev.valonso.vyoo.data.model.VideoInfo
 import dev.valonso.vyoo.data.repo.RemapPlan
+import dev.valonso.vyoo.util.UiText
 
 data class ShowDetailUiState(
     val isLoading: Boolean = true,
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
     val show: Show? = null,
     val seasons: List<Season> = emptyList(),
     val selectedSeasonNumber: Int? = null,
     val entries: List<Entry> = emptyList(),
-    val entriesError: String? = null,
+    val entriesError: UiText? = null,
     val isLoadingEntries: Boolean = false,
     val extras: List<Extra> = emptyList(),
     val collectionShows: List<Show> = emptyList(),
@@ -29,7 +30,7 @@ data class ShowDetailUiState(
     val isGuest: Boolean = false,
     val permissions: Set<String> = emptySet(),
     val isManaging: Boolean = false,
-    val managementError: String? = null,
+    val managementError: UiText? = null,
     val remap: RemapStep? = null,
     /** The title was deleted or remapped to another: this page has nothing left to show. */
     val isRemoved: Boolean = false,

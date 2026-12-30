@@ -11,8 +11,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.ImageQuality
 import dev.valonso.vyoo.data.model.PersonRole
 import dev.valonso.vyoo.data.model.ShowKind
@@ -28,6 +31,8 @@ import dev.valonso.vyoo.ui.components.fullWidthItem
 import dev.valonso.vyoo.ui.components.rememberTvFocusRegistry
 import dev.valonso.vyoo.ui.components.tvFocusItem
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.asString
+import dev.valonso.vyoo.util.staffRoleLabel
 
 /** An actor or crew member, and what they worked on. */
 @Composable
@@ -44,8 +49,8 @@ fun PersonScreen(
         content = state.person,
         isLoading = state.isLoading,
         isOffline = state.isOffline,
-        error = state.errorMessage,
-        errorTitle = "Couldn't load person",
+        error = state.errorMessage?.asString(),
+        errorTitle = stringResource(R.string.couldnt_load_person),
         focusRegistry = focusRegistry,
         onRetry = viewModel::load,
         onBack = onBack,
@@ -58,7 +63,7 @@ fun PersonScreen(
                     },
                     title = person.name,
                     subtitle = person.latinName?.takeIf { it.isNotBlank() && it != person.name }
-                        ?: "${state.roles.size} ${if (state.roles.size == 1) "title" else "titles"}",
+                        ?: pluralStringResource(R.plurals.title_count, state.roles.size, state.roles.size),
                     onBack = onBack,
                     backModifier = Modifier.tvFocusItem(focusRegistry, "back"),
                     leadingAvatar = {
@@ -74,7 +79,11 @@ fun PersonScreen(
                     ) {
                         items(PersonRoleTab.entries, key = { it.name }) { tab ->
                             AdaptiveChip(
-                                label = "${tab.label} (${state.rolesIn(tab).size})",
+                                label = stringResource(
+                                    R.string.label_with_count,
+                                    stringResource(tab.label),
+                                    state.rolesIn(tab).size,
+                                ),
                                 selected = state.selectedTab == tab,
                                 onClick = { viewModel.selectTab(tab) },
                                 modifier = Modifier.tvFocusItem(focusRegistry, "tab:${tab.name}"),
@@ -85,7 +94,10 @@ fun PersonScreen(
             }
             if (state.visibleRoles.isEmpty()) {
                 fullWidthItem("no_roles") {
-                    StateMessagePanel("No titles yet", "No credits for ${person.name} were found in this library.")
+                    StateMessagePanel(
+                        stringResource(R.string.no_titles_yet),
+                        stringResource(R.string.no_credits_found, person.name),
+                    )
                 }
             }
             // Someone can be credited twice for the same thing, so only the index tells them apart.
@@ -106,7 +118,7 @@ fun PersonScreen(
 
 @Composable
 private fun RoleCard(role: PersonRole, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val credit = role.character?.name?.ifBlank { null } ?: role.kind.replaceFirstChar { it.uppercase() }.ifBlank { null }
+    val credit = role.character?.name?.ifBlank { null } ?: staffRoleLabel(role.kind)?.asString()
     ArtworkCard(
         title = role.show.name,
         subtitle = listOfNotNull(credit, role.show.yearLabel()).joinToString(", "),

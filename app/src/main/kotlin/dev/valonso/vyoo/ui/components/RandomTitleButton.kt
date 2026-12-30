@@ -11,6 +11,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.valonso.vyoo.R
@@ -24,16 +26,21 @@ import kotlinx.coroutines.launch
 fun RandomTitleButton(pick: suspend () -> Show, onPicked: (Show) -> Unit, modifier: Modifier = Modifier, size: Dp = 42.dp) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val resources = LocalResources.current
     var isPicking by remember { mutableStateOf(false) }
     AdaptiveIconCircleButton(
         icon = R.drawable.ic_casino,
-        contentDescription = "Random title",
+        contentDescription = stringResource(R.string.random_title),
         onClick = {
             if (!isPicking) {
                 isPicking = true
                 scope.launch {
                     runSuspendCatching { pick() }.onSuccess(onPicked).onFailure {
-                        Toast.makeText(context, it.userMessage("Could not pick a title."), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            context,
+                            it.userMessage(R.string.could_not_pick_a_title).resolve(resources),
+                            Toast.LENGTH_SHORT,
+                        ).show()
                     }
                     isPicking = false
                 }

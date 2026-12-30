@@ -1,5 +1,10 @@
 package dev.valonso.vyoo.data.model
 
+import androidx.annotation.StringRes
+import dev.valonso.vyoo.R
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asText
+import dev.valonso.vyoo.util.followedBy
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneId
@@ -40,10 +45,10 @@ data class GuessedEpisode(
 )
 
 @Serializable
-enum class ScanStatus(val label: String) {
-    @SerialName("pending") PENDING("pending"),
-    @SerialName("running") RUNNING("running"),
-    @SerialName("failed") FAILED("failed"),
+enum class ScanStatus {
+    @SerialName("pending") PENDING,
+    @SerialName("running") RUNNING,
+    @SerialName("failed") FAILED,
 }
 
 @Serializable
@@ -75,10 +80,10 @@ data class TranscodeStream(
     val audios: List<TranscodeTrack> = emptyList(),
 ) {
     /** `Show S1 E2` for an episode, the show's name for a movie, else the file. */
-    fun title(): String {
-        val show = show ?: return path.substringAfterLast('/')
+    fun title(): UiText {
+        val show = show ?: return path.substringAfterLast('/').asText()
         val code = entries.firstOrNull()?.takeIf { show.isSerie }?.displayCode()
-        return if (code != null) "${show.name} $code" else show.name
+        return show.name.asText().followedBy(code, " ")
     }
 }
 
@@ -113,10 +118,10 @@ data class TranscodeHead(
 // --- API keys -------------------------------------------------------------------------------
 
 @Serializable
-enum class ApiKeyKind(val label: String) {
-    @SerialName("custom") CUSTOM("custom"),
-    @SerialName("env") ENV("env"),
-    @SerialName("lazy") LAZY("lazy"),
+enum class ApiKeyKind(@param:StringRes val label: Int) {
+    @SerialName("custom") CUSTOM(R.string.key_kind_custom),
+    @SerialName("env") ENV(R.string.key_kind_env),
+    @SerialName("lazy") LAZY(R.string.key_kind_lazy),
 }
 
 @Serializable
@@ -140,13 +145,12 @@ data class ApiKey(
     val readOnly: Boolean get() = kind != ApiKeyKind.CUSTOM
 
     /** Why a key can't be edited, if it can't. */
-    val origin: String?
+    @get:StringRes
+    val origin: Int?
         get() = when {
-            kind == ApiKeyKind.ENV -> "Defined via environment variables"
-            kind == ApiKeyKind.LAZY && isStored ->
-                "Defined via environment variables and claimed by its service. " +
-                    "Revoke it to let the service claim a new one on its next start."
-            kind == ApiKeyKind.LAZY -> "Defined via environment variables, waiting for its service to claim it."
+            kind == ApiKeyKind.ENV -> R.string.defined_via_environment_variables
+            kind == ApiKeyKind.LAZY && isStored -> R.string.key_origin_claimed
+            kind == ApiKeyKind.LAZY -> R.string.key_origin_unclaimed
             else -> null
         }
 

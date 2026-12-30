@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.valonso.vyoo.R
 import dev.valonso.vyoo.ui.components.AdaptiveFocusCard
@@ -66,7 +67,7 @@ internal fun SettingsTopBar(
     ) {
         SettingsIconButton(
             icon = R.drawable.ic_arrow_back,
-            contentDescription = "Back",
+            contentDescription = stringResource(R.string.back),
             onClick = onBack,
             modifier = backModifier,
             contentColor = MaterialTheme.colorScheme.onSurface,

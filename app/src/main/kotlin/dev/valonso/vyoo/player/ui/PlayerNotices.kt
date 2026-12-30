@@ -30,14 +30,17 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.valonso.vyoo.R
 import dev.valonso.vyoo.player.SkipPrompt
 import dev.valonso.vyoo.ui.components.AdaptiveActionButton
 import dev.valonso.vyoo.ui.components.StateMessagePanel
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asString
 
 /** The last [value] there was, for what shows it to keep showing it as it fades out. */
 @Composable
@@ -49,7 +52,7 @@ internal fun <T : Any> rememberLastNonNull(value: T?): T? {
 
 /** A short message at the top, moved below the title while the HUD shows. */
 @Composable
-internal fun PlayerNotice(message: () -> String?, visible: Boolean, belowTitle: Boolean, modifier: Modifier = Modifier) {
+internal fun PlayerNotice(message: () -> UiText?, visible: Boolean, belowTitle: Boolean, modifier: Modifier = Modifier) {
     val top = animateDpAsState(
         targetValue = if (!belowTitle) 22.dp else if (LocalIsTv.current) 86.dp else 72.dp,
         animationSpec = tween(160),
@@ -71,7 +74,7 @@ internal fun PlayerNotice(message: () -> String?, visible: Boolean, belowTitle: 
             border = BorderStroke(1.dp, VyooColors.Border.copy(alpha = 0.7f)),
         ) {
             Text(
-                text = shown.orEmpty(),
+                text = shown?.asString().orEmpty(),
                 style = MaterialTheme.typography.labelLarge,
                 color = VyooColors.TextOnMedia,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -89,9 +92,9 @@ internal fun PlaybackError(message: String, onRetry: () -> Unit, retryFocus: Foc
         contentAlignment = Alignment.Center,
     ) {
         StateMessagePanel(
-            title = "Playback error",
+            title = stringResource(R.string.playback_error),
             body = message,
-            actionLabel = "Retry",
+            actionLabel = stringResource(R.string.retry),
             onAction = onRetry,
             actionModifier = Modifier.focusRequester(retryFocus),
         )
@@ -122,7 +125,7 @@ internal fun SkipButton(
     ) {
         if (shown == null) return@AnimatedVisibility
         AdaptiveActionButton(
-            text = shown.label,
+            text = stringResource(shown.label),
             icon = R.drawable.ic_skip_next,
             primary = true,
             onClick = onSkip,
@@ -149,7 +152,7 @@ internal fun UnlockButton(onUnlock: () -> Unit, modifier: Modifier = Modifier) {
             .padding(20.dp),
     ) {
         AdaptiveActionButton(
-            text = "Unlock controls",
+            text = stringResource(R.string.unlock_controls),
             icon = R.drawable.ic_lock_open,
             primary = false,
             onClick = onUnlock,

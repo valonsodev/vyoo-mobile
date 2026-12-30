@@ -48,6 +48,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -64,8 +65,9 @@ import dev.valonso.vyoo.ui.components.AdaptiveChip
 import dev.valonso.vyoo.ui.components.AdaptiveFocusCard
 import dev.valonso.vyoo.ui.components.AdaptiveIconCircleButton
 import dev.valonso.vyoo.ui.components.PasswordField
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.asString
 import dev.valonso.vyoo.util.formatDurationSeconds
 import kotlinx.coroutines.delay
 
@@ -116,9 +118,9 @@ fun SetupScreen(
         ) {
             SetupHeader(
                 subtitle = when (state.stage) {
-                    SetupStage.SERVER_ADDRESS -> "Connect to your self-hosted media server"
+                    SetupStage.SERVER_ADDRESS -> stringResource(R.string.connect_to_your_self_hosted_media_server)
                     SetupStage.AUTHENTICATE -> state.normalizedUrl
-                    SetupStage.DEVICE_CODE -> "Approve sign-in from another device"
+                    SetupStage.DEVICE_CODE -> stringResource(R.string.approve_sign_in_from_another_device)
                 },
                 onBack = onBack,
             )
@@ -154,7 +156,7 @@ fun SetupScreen(
                             onUsePassword = viewModel::backToAuthenticate,
                         )
                     }
-                    state.errorMessage?.takeIf { it.isNotBlank() }?.let { SetupError(it) }
+                    state.errorMessage?.let { SetupError(it.asString()) }
                 }
             }
         }
@@ -170,7 +172,7 @@ private fun SetupHeader(subtitle: String, onBack: (() -> Unit)?) {
         if (onBack != null) {
             AdaptiveIconCircleButton(
                 icon = R.drawable.ic_arrow_back,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.back),
                 onClick = onBack,
             )
         }
@@ -213,7 +215,7 @@ private fun ServerAddressForm(
     LaunchedEffect(Unit) { runCatching { urlFocus.requestFocus() } }
 
     Text(
-        text = "Server address",
+        text = stringResource(R.string.server_address),
         style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.onSurface,
     )
@@ -221,8 +223,8 @@ private fun ServerAddressForm(
     OutlinedTextField(
         value = state.serverUrlInput,
         onValueChange = { url -> onEdit { it.copy(serverUrlInput = url) } },
-        label = { Text("Kyoo URL") },
-        placeholder = { Text("https://kyoo.example.com or 192.168.1.10:8901") },
+        label = { Text(stringResource(R.string.kyoo_url)) },
+        placeholder = { Text(stringResource(R.string.https_kyoo_example_com_or_192_168)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
         keyboardActions = KeyboardActions(onGo = { onConnect() }),
@@ -234,19 +236,15 @@ private fun ServerAddressForm(
     OutlinedTextField(
         value = state.serverNameInput,
         onValueChange = { name -> onEdit { it.copy(serverNameInput = name) } },
-        label = { Text("Display name (optional)") },
-        placeholder = { Text("Home Theater") },
+        label = { Text(stringResource(R.string.display_name_optional)) },
+        placeholder = { Text(stringResource(R.string.home_theater)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         modifier = Modifier.fillMaxWidth(),
     )
 
     AdaptiveChip(
-        label = if (state.showAdvancedHeaders) {
-            "Hide custom headers"
-        } else {
-            "Custom HTTP headers (e.g. Cloudflare Access)"
-        },
+        label = stringResource(if (state.showAdvancedHeaders) R.string.hide_custom_headers else R.string.custom_http_headers_e_g_cloudflare_access),
         selected = state.showAdvancedHeaders,
         onClick = { onEdit { it.copy(showAdvancedHeaders = !it.showAdvancedHeaders) } },
     )
@@ -255,7 +253,7 @@ private fun ServerAddressForm(
         OutlinedTextField(
             value = state.customHeadersInput,
             onValueChange = { headers -> onEdit { it.copy(customHeadersInput = headers) } },
-            label = { Text("Headers (Name: Value per line)") },
+            label = { Text(stringResource(R.string.headers_name_value_per_line)) },
             placeholder = { Text("CF-Access-Client-Id: ...\nCF-Access-Client-Secret: ...") },
             minLines = 3,
             maxLines = 5,
@@ -273,7 +271,7 @@ private fun ServerAddressForm(
             Spacer(Modifier.size(12.dp))
         }
         AdaptiveActionButton(
-            text = "Connect",
+            text = stringResource(R.string.connect),
             icon = R.drawable.ic_dns,
             enabled = !state.isBusy && state.serverUrlInput.isNotBlank(),
             onClick = onConnect,
@@ -314,14 +312,14 @@ private fun AuthenticateForm(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AdaptiveActionButton(
-            text = if (state.registerMode) "Create account" else "Sign in",
+            text = stringResource(if (state.registerMode) R.string.create_account else R.string.sign_in),
             primary = !preferDeviceCode,
             enabled = !state.isBusy,
             onClick = onSubmitCredentials,
         )
         if (!preferDeviceCode) {
             AdaptiveActionButton(
-                text = "Use device code",
+                text = stringResource(R.string.use_device_code),
                 icon = R.drawable.ic_tv,
                 primary = false,
                 enabled = !state.isBusy,
@@ -337,11 +335,11 @@ private fun AuthenticateForm(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (state.serverInfo?.allowGuests == true) {
-            AdaptiveChip(label = "Continue as guest", selected = false, onClick = onGuestSignIn)
+            AdaptiveChip(label = stringResource(R.string.continue_as_guest), selected = false, onClick = onGuestSignIn)
         }
         if (state.serverInfo?.allowRegister == true) {
             AdaptiveChip(
-                label = if (state.registerMode) "Have an account? Sign in" else "Create account",
+                label = stringResource(if (state.registerMode) R.string.have_an_account_sign_in else R.string.create_account),
                 selected = false,
                 onClick = { onEdit { it.copy(registerMode = !it.registerMode) } },
             )
@@ -352,21 +350,17 @@ private fun AuthenticateForm(
 @Composable
 private fun QuickSignIn(enabled: Boolean, onStart: () -> Unit, buttonModifier: Modifier) {
     Text(
-        text = "Quick sign-in",
+        text = stringResource(R.string.quick_sign_in),
         style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.onSurface,
     )
     Text(
-        text = if (LocalIsTv.current) {
-            "Sign in without typing your password on TV — approve an 8-letter code from your phone or browser."
-        } else {
-            "This server supports SSO/OIDC. Approve a device code from a signed-in browser or Kyoo app."
-        },
+        text = stringResource(if (LocalIsTv.current) R.string.sign_in_without_typing_your_password_on else R.string.this_server_supports_sso_oidc_approve_a),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     AdaptiveActionButton(
-        text = "Sign in with code",
+        text = stringResource(R.string.sign_in_with_code),
         icon = R.drawable.ic_tv,
         enabled = enabled,
         onClick = onStart,
@@ -382,7 +376,7 @@ private fun CredentialFields(
     loginModifier: Modifier,
 ) {
     Text(
-        text = if (state.registerMode) "Create an account" else "Sign in with password",
+        text = stringResource(if (state.registerMode) R.string.create_an_account else R.string.sign_in_with_password),
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurface,
     )
@@ -391,7 +385,7 @@ private fun CredentialFields(
         OutlinedTextField(
             value = state.emailInput,
             onValueChange = { email -> onEdit { it.copy(emailInput = email) } },
-            label = { Text("Email") },
+            label = { Text(stringResource(R.string.email)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
             modifier = Modifier.fillMaxWidth(),
@@ -401,7 +395,7 @@ private fun CredentialFields(
     OutlinedTextField(
         value = state.loginInput,
         onValueChange = { login -> onEdit { it.copy(loginInput = login) } },
-        label = { Text(if (state.registerMode) "Username" else "Username or email") },
+        label = { Text(stringResource(if (state.registerMode) R.string.username else R.string.username_or_email)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         modifier = loginModifier.fillMaxWidth(),
@@ -410,7 +404,7 @@ private fun CredentialFields(
     PasswordField(
         initialValue = state.passwordInput,
         onChange = { password -> onEdit { it.copy(passwordInput = password) } },
-        label = "Password",
+        label = stringResource(R.string.password),
         onDone = onSubmit,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -432,10 +426,11 @@ private fun DeviceCodePanel(
             copied = false
         }
     }
+    val clipLabel = stringResource(R.string.vyoo_device_code)
     val copyCode = {
         if (!code.isNullOrBlank()) {
             context.getSystemService(ClipboardManager::class.java)
-                ?.setPrimaryClip(ClipData.newPlainText("Vyoo device code", code))
+                ?.setPrimaryClip(ClipData.newPlainText(clipLabel, code))
             copied = true
         }
     }
@@ -446,8 +441,7 @@ private fun DeviceCodePanel(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
-            text = "Open $serverUrl/settings under Login a TV " +
-                "(or Vyoo Settings → Sign in a TV on another device) and enter:",
+            text = stringResource(R.string.device_code_instructions, serverUrl),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -455,7 +449,7 @@ private fun DeviceCodePanel(
         DeviceCodeCard(code, copied, onClick = copyCode)
         if (!LocalIsTv.current && !code.isNullOrBlank()) {
             AdaptiveActionButton(
-                text = "Copy code & open approval page",
+                text = stringResource(R.string.copy_code_and_open_approval_page),
                 primary = false,
                 onClick = {
                     copyCode()
@@ -477,13 +471,13 @@ private fun DeviceCodePanel(
                     color = VyooColors.Accent,
                 )
                 Text(
-                    text = "Waiting for approval  ${formatDurationSeconds(secondsLeft)}",
+                    text = stringResource(R.string.waiting_for_approval, formatDurationSeconds(secondsLeft)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         } else {
-            AdaptiveActionButton(text = "Request new code", onClick = onRequestNewCode)
+            AdaptiveActionButton(text = stringResource(R.string.request_new_code), onClick = onRequestNewCode)
         }
         Spacer(Modifier.height(4.dp))
         val passwordFocus = remember { FocusRequester() }
@@ -495,7 +489,7 @@ private fun DeviceCodePanel(
             }
         }
         AdaptiveChip(
-            label = "Sign in with password instead",
+            label = stringResource(R.string.sign_in_with_password_instead),
             selected = false,
             onClick = onUsePassword,
             modifier = Modifier.focusRequester(passwordFocus),
@@ -550,9 +544,9 @@ private fun DeviceCodeCard(code: String?, copied: Boolean, onClick: () -> Unit) 
                 }
                 Text(
                     text = when {
-                        copied -> "Copied to clipboard"
-                        LocalIsTv.current -> "Select to copy code"
-                        else -> "Tap code to copy"
+                        copied -> stringResource(R.string.copied_to_clipboard)
+                        LocalIsTv.current -> stringResource(R.string.select_to_copy_code)
+                        else -> stringResource(R.string.tap_code_to_copy)
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = if (copied) VyooColors.AccentHover else VyooColors.TextMuted,

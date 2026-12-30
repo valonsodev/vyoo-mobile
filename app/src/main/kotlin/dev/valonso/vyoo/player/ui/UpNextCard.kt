@@ -20,13 +20,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.valonso.vyoo.R
 import dev.valonso.vyoo.player.UpNextState
 import dev.valonso.vyoo.ui.components.AdaptiveActionButton
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.asString
 
 /** Offers the next episode at the end of this one. */
 @Composable
@@ -54,26 +56,26 @@ internal fun UpNextCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            val header = upNext.secondsRemaining?.let { "Up next in ${it}s" } ?: "Up next"
+            val header = upNext.secondsRemaining?.let { stringResource(R.string.up_next_in_s, it) } ?: stringResource(R.string.up_next)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 if (upNext.thumbnail != null) VideoThumbnail(upNext.thumbnail, Modifier.width(140.dp))
                 Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(header, style = MaterialTheme.typography.labelLarge, color = VyooColors.AccentHover)
                     Text(
-                        text = upNext.title,
+                        text = upNext.title.asString(),
                         style = MaterialTheme.typography.titleMedium,
                         color = VyooColors.TextOnMedia,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     upNext.subtitle?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = VyooColors.TextMuted)
+                        Text(it.asString(), style = MaterialTheme.typography.bodySmall, color = VyooColors.TextMuted)
                     }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AdaptiveActionButton(
-                    text = "Play now",
+                    text = stringResource(R.string.play_now),
                     icon = R.drawable.ic_play_arrow,
                     primary = true,
                     progress = upNext.countdownFraction,
@@ -81,7 +83,7 @@ internal fun UpNextCard(
                     modifier = Modifier.focusRequester(playFocus),
                 )
                 AdaptiveActionButton(
-                    text = "Dismiss",
+                    text = stringResource(R.string.dismiss),
                     primary = false,
                     onClick = onCancel,
                 )

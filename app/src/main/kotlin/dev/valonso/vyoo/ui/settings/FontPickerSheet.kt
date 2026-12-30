@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.prefs.SubtitleStyleSettings
@@ -64,7 +65,7 @@ internal fun FontPickerSheet(
                 .padding(bottom = 12.dp),
         ) {
             Text(
-                text = "Font",
+                text = stringResource(R.string.font),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
@@ -77,7 +78,7 @@ internal fun FontPickerSheet(
             ) {
                 items(BuiltInTypefaces, key = { it.name }) { typeface ->
                     SheetOptionRow(
-                        label = typeface.label,
+                        label = stringResource(typeface.label),
                         selected = style.typeface == typeface,
                         onClick = { onSelectBuiltIn(typeface) },
                         modifier = focusIf(style.typeface == typeface),
@@ -112,7 +113,7 @@ private fun ImportedFontsHeader() {
         modifier = Modifier.padding(vertical = 6.dp),
     )
     Text(
-        text = "Imported fonts",
+        text = stringResource(R.string.imported_fonts),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
@@ -124,7 +125,7 @@ private fun DeleteFontButton(onClick: () -> Unit) {
     IconButton(onClick = onClick, modifier = Modifier.size(32.dp)) {
         Icon(
             painterResource(R.drawable.ic_delete),
-            contentDescription = "Remove font",
+            contentDescription = stringResource(R.string.remove_font),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp),
         )
@@ -152,7 +153,7 @@ private fun ImportFontRow(onClick: () -> Unit) {
                 modifier = Modifier.size(19.dp),
             )
             Text(
-                text = "Import font (.ttf, .otf)",
+                text = stringResource(R.string.import_font_ttf_otf),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.primary,
             )

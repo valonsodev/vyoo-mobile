@@ -1,5 +1,9 @@
 package dev.valonso.vyoo.data.api
 
+import dev.valonso.vyoo.R
+import dev.valonso.vyoo.util.UserException
+import dev.valonso.vyoo.util.checkForUser
+import dev.valonso.vyoo.util.textOf
 import java.net.URI
 import java.net.URISyntaxException
 import java.net.URLEncoder
@@ -17,7 +21,7 @@ object KyooUrl {
      */
     fun normalizeServerUrl(raw: String): String {
         val trimmed = raw.trim()
-        require(trimmed.isNotEmpty()) { "Enter a server address." }
+        checkForUser(trimmed.isNotEmpty()) { textOf(R.string.enter_a_server_address) }
         val withScheme = if (trimmed.contains("://")) {
             trimmed
         } else {
@@ -32,12 +36,12 @@ object KyooUrl {
         val uri = try {
             URI(withScheme)
         } catch (e: URISyntaxException) {
-            throw IllegalArgumentException("Invalid server URL: ${e.message}", e)
+            throw UserException(textOf(R.string.invalid_server_url, e.reason), e)
         }
         val scheme = uri.scheme?.lowercase()
-        require(scheme == "http" || scheme == "https") { "Server URL must start with http:// or https://." }
-        require(!uri.host.isNullOrBlank()) { "Server URL must include a host name or IP address." }
-        require(uri.userInfo == null) { "Do not include credentials in the server URL." }
+        checkForUser(scheme == "http" || scheme == "https") { textOf(R.string.server_url_must_start_with_http_or) }
+        checkForUser(!uri.host.isNullOrBlank()) { textOf(R.string.server_url_must_include_a_host_name) }
+        checkForUser(uri.userInfo == null) { textOf(R.string.do_not_include_credentials_in_the_server) }
         val cleanPath = (uri.rawPath ?: "").trimEnd('/')
         val portPart = if (uri.port != -1) ":${uri.port}" else ""
         return "$scheme://${uri.host}$portPart$cleanPath"

@@ -1,10 +1,13 @@
 package dev.valonso.vyoo.ui.navigation
 
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.Entry
 import dev.valonso.vyoo.data.model.Show
 import dev.valonso.vyoo.data.model.ShowKind
 import dev.valonso.vyoo.data.model.WatchStatusValue
 import dev.valonso.vyoo.data.model.isOngoing
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.textOf
 
 /** Plays a video, from the download [offlineDownloadId] if it is given. */
 typealias PlayVideo = (videoSlug: String, startFromBeginning: Boolean, offlineDownloadId: Long?) -> Unit
@@ -32,9 +35,9 @@ internal fun Show.resumeFraction(): Float? = when {
 }
 
 /** What the button that plays a title says. */
-internal fun Show.playLabel(): String = when {
-    isSerie && nextEntry != null -> nextEntry.displayCode()?.let { if (nextEntry.isOngoing) "Resume $it" else "Play $it" } ?: "Resume"
-    firstShow != null -> "Play ${firstShow.name}"
-    isMovieInProgress || isSerie && watchStatus?.status == WatchStatusValue.WATCHING -> "Resume"
-    else -> "Play"
+internal fun Show.playLabel(): UiText = when {
+    isSerie && nextEntry != null -> nextEntry.displayCode()?.let { if (nextEntry.isOngoing) textOf(R.string.resume_title, it) else textOf(R.string.play_title, it) } ?: textOf(R.string.resume)
+    firstShow != null -> textOf(R.string.play_title, firstShow.name)
+    isMovieInProgress || isSerie && watchStatus?.status == WatchStatusValue.WATCHING -> textOf(R.string.resume)
+    else -> textOf(R.string.play)
 }

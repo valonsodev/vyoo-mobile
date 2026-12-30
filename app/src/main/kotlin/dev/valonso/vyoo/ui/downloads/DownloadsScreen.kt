@@ -7,7 +7,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.db.DownloadEntity
 import dev.valonso.vyoo.data.db.DownloadState
 import dev.valonso.vyoo.data.prefs.DownloadQuality
@@ -16,7 +18,11 @@ import dev.valonso.vyoo.ui.components.DefaultFocusEffect
 import dev.valonso.vyoo.ui.components.FocusableMessage
 import dev.valonso.vyoo.ui.components.TvFocusRegistry
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asText
+import dev.valonso.vyoo.util.followedBy
 import dev.valonso.vyoo.util.formatBytes
+import dev.valonso.vyoo.util.textOf
 
 /** Everything downloaded or on its way. */
 @Composable
@@ -40,7 +46,12 @@ fun DownloadsScreen(
                 focusRegistry?.restoreFocus(EMPTY_KEY)
             }
         }
-        FocusableMessage("No downloads", "Downloaded titles appear here for offline playback.", focusRegistry, EMPTY_KEY)
+        FocusableMessage(
+            stringResource(R.string.no_downloads),
+            stringResource(R.string.downloaded_titles_appear_here_for_offline_playback),
+            focusRegistry,
+            EMPTY_KEY,
+        )
         return
     }
     val actions = DownloadRowActions(
@@ -72,18 +83,21 @@ fun DownloadsScreen(
 
 private const val EMPTY_KEY = "dl_empty"
 
-internal fun DownloadEntity.statusText(): String {
-    val qualityLabel = quality.takeIf { it != DownloadQuality.ORIGINAL }?.label
+internal fun DownloadEntity.statusText(): UiText {
+    val qualityLabel = quality.takeIf { it != DownloadQuality.ORIGINAL }?.label?.let { textOf(it) }
     return when (status) {
-        DownloadState.QUEUED -> listOfNotNull("Queued", qualityLabel).joinToString(", ")
+        DownloadState.QUEUED -> textOf(R.string.queued).followedBy(qualityLabel, ", ")
         DownloadState.PREPARING ->
-            if (isConverting) "Server converting to $qualityLabel… $preparePercent%" else "Preparing…"
+            if (isConverting && qualityLabel != null) textOf(R.string.server_converting_to, qualityLabel, preparePercent) else textOf(R.string.preparing)
         DownloadState.DOWNLOADING -> {
-            val total = if (totalBytes > 0L) " / ${formatBytes(totalBytes)}" else ""
-            listOfNotNull(qualityLabel, formatBytes(downloadedBytes) + total).joinToString(", ")
+            val downloaded = formatBytes(downloadedBytes)
+            val size =
+                if (totalBytes > 0L) textOf(R.string.transferred, downloaded, formatBytes(totalBytes)) else downloaded.asText()
+            qualityLabel?.followedBy(size, ", ") ?: size
         }
         DownloadState.COMPLETED ->
-            "Ready offline   ${formatBytes(totalBytes)}" + if (lastPercent > 0) "   $lastPercent% watched" else ""
-        DownloadState.FAILED -> errorMessage ?: "Download failed"
+            textOf(R.string.ready_offline, formatBytes(totalBytes))
+                .followedBy(if (lastPercent > 0) textOf(R.string.watched_percent, lastPercent) else null, "   ")
+        DownloadState.FAILED -> errorMessage?.asText() ?: textOf(R.string.download_failed)
     }
 }

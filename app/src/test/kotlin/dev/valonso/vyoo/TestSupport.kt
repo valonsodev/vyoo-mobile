@@ -1,11 +1,14 @@
 package dev.valonso.vyoo
 
+import android.app.Application
 import androidx.datastore.core.DataStore
+import androidx.test.core.app.ApplicationProvider
 import dev.valonso.vyoo.data.api.KyooHttp
 import dev.valonso.vyoo.data.api.ServerSession
 import dev.valonso.vyoo.data.model.Show
 import dev.valonso.vyoo.data.model.ShowKind
 import dev.valonso.vyoo.data.prefs.AppSettings
+import dev.valonso.vyoo.util.UiText
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.updateAndGet
@@ -50,6 +53,10 @@ class TestServer : ExternalResource() {
 }
 
 val RecordedRequest.bodyText: String get() = body?.utf8().orEmpty()
+
+/** How this text reads in English. Needs Robolectric. */
+val UiText?.english: String?
+    get() = this?.resolve(ApplicationProvider.getApplicationContext<Application>().resources)
 
 fun show(slug: String, kind: ShowKind = ShowKind.MOVIE) = Show(kind = kind, id = slug, slug = slug, name = slug)
 

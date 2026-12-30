@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -65,12 +66,13 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface as TvSurface
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.subtitles.ColorPreset
 import dev.valonso.vyoo.subtitles.SubtitleColors
 import dev.valonso.vyoo.ui.components.AdaptiveActionButton
 import dev.valonso.vyoo.ui.components.AdaptiveSheet
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
 import kotlin.math.roundToInt
 
 /** The faintest a color can be made here. */
@@ -180,7 +182,7 @@ internal fun ColorPickerSheet(
             if (LocalIsTv.current) TvColorControls(picker) else PhoneColorControls(picker)
             PresetRow(presets, picker)
             AdaptiveActionButton(
-                text = "Done",
+                text = stringResource(R.string.done),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
             )
@@ -228,7 +230,7 @@ private fun TvColorControls(picker: ColorPickerState) {
         runCatching { hueFocus.requestFocus() }
     }
     val hueStep = 15f
-    ValueHeader("Hue", "${picker.hue.roundToInt()}°") {
+    ValueHeader(stringResource(R.string.hue), "${picker.hue.roundToInt()}°") {
         TvStepSlider(
             fraction = picker.hue / 360f,
             onDecrease = { picker.change(hue = (picker.hue - hueStep + 360f) % 360f) },
@@ -236,10 +238,10 @@ private fun TvColorControls(picker: ColorPickerState) {
             decreaseModifier = Modifier.focusRequester(hueFocus),
         )
     }
-    TvPercentSlider("Saturation", { picker.saturation }, 0f, onChange = { picker.change(saturation = it) })
-    TvPercentSlider("Brightness", { picker.value }, 0f, onChange = { picker.change(value = it) })
+    TvPercentSlider(stringResource(R.string.saturation), { picker.saturation }, 0f, onChange = { picker.change(saturation = it) })
+    TvPercentSlider(stringResource(R.string.brightness), { picker.value }, 0f, onChange = { picker.change(value = it) })
     if (picker.allowAlpha) {
-        TvPercentSlider("Opacity", { picker.alpha }, MIN_ALPHA, onChange = { picker.change(alpha = it) })
+        TvPercentSlider(stringResource(R.string.opacity), { picker.alpha }, MIN_ALPHA, onChange = { picker.change(alpha = it) })
     }
 }
 
@@ -275,7 +277,7 @@ private fun PhoneColorControls(picker: ColorPickerState) {
     SaturationValuePanel(picker, Modifier.fillMaxWidth().height(168.dp))
     HueBar(picker, Modifier.fillMaxWidth().height(26.dp))
     if (picker.allowAlpha) {
-        ValueHeader("Opacity", percent(picker.alpha), spacing = 2.dp) {
+        ValueHeader(stringResource(R.string.opacity), percent(picker.alpha), spacing = 2.dp) {
             Slider(
                 value = picker.alpha.coerceIn(MIN_ALPHA, 1f),
                 onValueChange = { picker.change(alpha = it) },
@@ -318,7 +320,7 @@ private fun PresetRow(presets: List<ColorPreset>, picker: ColorPickerState) {
     ) {
         items(presets, key = { it.argb }) { preset ->
             PresetSwatch(
-                name = preset.name,
+                name = stringResource(preset.name),
                 color = Color(preset.argb),
                 selected = (preset.argb and RGB_MASK) == currentRgb,
                 onClick = { picker.pick(preset) },
@@ -393,6 +395,7 @@ private val Rainbow = listOf(
 
 @Composable
 private fun HueBar(picker: ColorPickerState, modifier: Modifier = Modifier) {
+    val label = stringResource(R.string.hue)
     val shape = RoundedCornerShape(13.dp)
     Canvas(
         modifier = modifier
@@ -400,7 +403,7 @@ private fun HueBar(picker: ColorPickerState, modifier: Modifier = Modifier) {
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
             .onTouchFraction(picker) { x, _ -> picker.change(hue = x * 360f) }
             .semantics {
-                contentDescription = "Hue"
+                contentDescription = label
                 progressBarRangeInfo = ProgressBarRangeInfo(picker.hue, 0f..360f)
                 setProgress { hue ->
                     picker.change(hue = hue)

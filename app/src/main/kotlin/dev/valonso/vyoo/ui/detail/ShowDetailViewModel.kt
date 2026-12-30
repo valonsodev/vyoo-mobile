@@ -2,6 +2,7 @@ package dev.valonso.vyoo.ui.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.AdminApi
 import dev.valonso.vyoo.data.api.CatalogApi
 import dev.valonso.vyoo.data.api.SessionHolder
@@ -29,7 +30,10 @@ import dev.valonso.vyoo.data.repo.TitleRemapper
 import dev.valonso.vyoo.ui.PROGRESS_QUEUED_NOTICE
 import dev.valonso.vyoo.ui.UserMessages
 import dev.valonso.vyoo.ui.launchReporting
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.pluralOf
 import dev.valonso.vyoo.util.runSuspendCatching
+import dev.valonso.vyoo.util.textOf
 import dev.valonso.vyoo.util.userMessage
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -75,7 +79,7 @@ class ShowDetailViewModel(
     val state: StateFlow<ShowDetailUiState> = _state.asStateFlow()
 
     private val notices = UserMessages()
-    val messages: Flow<String> = notices.flow
+    val messages: Flow<UiText> = notices.flow
 
     private var loadJob: Job? = null
     private var seasonJob: Job? = null
@@ -132,7 +136,7 @@ class ShowDetailViewModel(
                 }
                 if (show.isCollection) loadCollection(show) else loadSections(show)
             }.onFailure { e ->
-                _state.update { it.copy(isLoading = false, errorMessage = e.userMessage("Could not load details.")) }
+                _state.update { it.copy(isLoading = false, errorMessage = e.userMessage(R.string.could_not_load_details_error)) }
             }
         }
     }
@@ -140,7 +144,7 @@ class ShowDetailViewModel(
     private suspend fun loadCollection(show: Show) {
         runSuspendCatching { catalog.collectionShows(show.slug) }
             .onSuccess { shows -> _state.update { it.copy(collectionShows = shows) } }
-            .onFailure { e -> notices.show(e.userMessage("Could not load the titles of this collection.")) }
+            .onFailure { e -> notices.show(e.userMessage(R.string.could_not_load_the_titles_of_this)) }
     }
 
     private fun CoroutineScope.loadSections(show: Show) {
@@ -200,7 +204,7 @@ class ShowDetailViewModel(
         _state.update {
             it.copy(
                 isLoadingEntries = false,
-                entriesError = if (it.entries.isEmpty()) error.userMessage("Could not load episodes.") else null,
+                entriesError = if (it.entries.isEmpty()) error.userMessage(R.string.could_not_load_episodes_error) else null,
             )
         }
     }
@@ -268,7 +272,7 @@ class ShowDetailViewModel(
                 catalog.setWatchStatus(show.kind, show.slug, status)
             }
             _state.update { it.copy(show = it.show?.copy(watchStatus = updated)) }
-            notices.show(if (status == null) "Removed from watchlist" else "Marked as ${status.label}")
+            notices.show(if (status == null) textOf(R.string.removed_from_watchlist) else textOf(R.string.marked_as, textOf(status.label)))
         }
     }
 
@@ -290,7 +294,7 @@ class ShowDetailViewModel(
         _state.update { state -> state.copy(entries = state.entries.map { it.copy(progress = it.progress.markedAs(true)) }) }
         launchReporting(onError = { _state.update { if (it.selectedSeasonNumber == season) it.copy(entries = previous) else it } }) {
             catalog.markSeasonWatched(show.slug, season)
-            notices.show("Marked season watched")
+            notices.show(textOf(R.string.marked_season_watched))
             refreshShow()
         }
     }
@@ -313,7 +317,7 @@ class ShowDetailViewModel(
         val file = video ?: show.videos?.firstOrNull()
         launchReporting {
             if (file != null) downloads.enqueueMovie(show, file, quality)
-            notices.show(if (file != null) "Download queued for ${show.name}" else "No playable video available.")
+            notices.show(if (file != null) textOf(R.string.download_queued_for, show.name) else textOf(R.string.no_playable_video_available))
         }
     }
 
@@ -323,7 +327,7 @@ class ShowDetailViewModel(
         _state.update { it.trackingDownloads(setOf(slug)) }
         launchReporting {
             val queued = downloads.enqueueEntry(show, entry, quality)
-            notices.show(if (queued) "Queued ${entry.displayCode() ?: entry.displayTitle()}" else "No video available.")
+            notices.show(if (queued) textOf(R.string.queued_title, entry.displayCode() ?: entry.displayTitle()) else textOf(R.string.no_video_available))
         }
     }
 
@@ -339,7 +343,7 @@ class ShowDetailViewModel(
         launchReporting {
             try {
                 val count = downloads.enqueueSeason(show, current.entries, quality)
-                notices.show(if (count > 0) "Queued $count episodes for download" else "Season already downloaded or queued")
+                notices.show(if (count > 0) pluralOf(R.plurals.queued_episode_count, count) else textOf(R.string.season_already_downloaded_or_queued))
             } finally {
                 _state.update { it.copy(queueingSeason = null) }
             }
@@ -354,7 +358,7 @@ class ShowDetailViewModel(
 
     fun deleteDownload(downloadId: Long) = launchReporting {
         downloads.delete(downloadId)
-        notices.show("Download removed")
+        notices.show(textOf(R.string.download_removed))
     }
 
     /** Cancels a queued or running download; a no-op if it finished in the meantime. */
@@ -406,7 +410,7 @@ class ShowDetailViewModel(
         _state.update { it.copy(remap = null) }
         remapper.apply(plan)
         if (plan.isInPlace) {
-            notices.show("Remapped to ${plan.to.name}")
+            notices.show(textOf(R.string.remapped_to, plan.to.name))
             _state.update { it.copy(mappingRevision = it.mappingRevision + 1) }
             load()
         } else {
@@ -423,7 +427,7 @@ class ShowDetailViewModel(
 
     fun refreshMetadata() {
         if (_state.value.canRefreshMetadata) {
-            manage({ admin.refreshMetadata(it) }) { notices.show("Metadata refresh queued") }
+            manage({ admin.refreshMetadata(it) }) { notices.show(textOf(R.string.metadata_refresh_queued)) }
         }
     }
 
@@ -431,7 +435,7 @@ class ShowDetailViewModel(
         if (!_state.value.canWriteCatalog) return
         manage({ admin.saveVideoMapping(videoId, it, showEntrySlugs, selectedSlugs) }) {
             _state.update { it.copy(mappingRevision = it.mappingRevision + 1) }
-            notices.show("Video mapping saved")
+            notices.show(textOf(R.string.video_mapping_saved))
             load()
         }
     }
@@ -450,7 +454,10 @@ class ShowDetailViewModel(
         return viewModelScope.launch {
             val result = runSuspendCatching { operation(show) }
             _state.update {
-                it.copy(isManaging = false, managementError = result.exceptionOrNull()?.userMessage("Could not update this title."))
+                it.copy(
+                    isManaging = false,
+                    managementError = result.exceptionOrNull()?.userMessage(R.string.could_not_update_this_title),
+                )
             }
             result.onSuccess { onSuccess(show) }
         }

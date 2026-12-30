@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.mikepenz.aboutlibraries.ui.compose.android.produceLibraries
@@ -48,7 +49,7 @@ fun AboutScreen(onBack: () -> Unit) {
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding(),
     ) {
-        SettingsTopBar("About", onBack)
+        SettingsTopBar(stringResource(R.string.about), onBack)
 
         if (libraries == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -93,7 +94,7 @@ private fun AboutHeader() {
             )
         }
         Text(
-            text = "Android and Android TV client for the Kyoo media server.",
+            text = stringResource(R.string.android_and_android_tv_client_for_the),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -107,7 +108,7 @@ private fun AboutHeader() {
         }
         HorizontalDivider(Modifier.padding(top = 8.dp))
         Text(
-            text = "Open source libraries",
+            text = stringResource(R.string.open_source_libraries),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),

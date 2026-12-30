@@ -2,6 +2,8 @@ package dev.valonso.vyoo.ui.detail
 
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.EmbeddedVideo
 import dev.valonso.vyoo.data.model.Show
 import dev.valonso.vyoo.ui.components.AdaptiveSelectionSheet
@@ -12,6 +14,9 @@ import dev.valonso.vyoo.ui.components.ListDialogRow
 import dev.valonso.vyoo.ui.components.SelectionOption
 import dev.valonso.vyoo.ui.components.WatchStatusSheet
 import dev.valonso.vyoo.ui.downloads.DownloadRemovalDialog
+import dev.valonso.vyoo.util.asString
+import dev.valonso.vyoo.util.asText
+import dev.valonso.vyoo.util.followedBy
 
 /** Whatever [page] has open: pickers, questions and the management dialogs. */
 @Composable
@@ -54,10 +59,10 @@ private fun SeasonSheet(
     viewModel: ShowDetailViewModel,
 ) {
     AdaptiveSelectionSheet(
-        title = "Select season",
+        title = stringResource(R.string.select_season),
         options = state.seasons.map { season ->
-            val count = season.entriesCount?.let { "  ($it)" }.orEmpty()
-            SelectionOption(season.displayName(show.name) + count, season.seasonNumber == state.selectedSeasonNumber) {
+            val label = season.displayName(show.name).followedBy(season.entriesCount?.let { "($it)".asText() }, "  ")
+            SelectionOption(label, season.seasonNumber == state.selectedSeasonNumber) {
                 viewModel.selectSeason(season.seasonNumber)
                 page.isSeasonSheetOpen = false
             }
@@ -74,25 +79,24 @@ private fun ManagementDialog(
     viewModel: ShowDetailViewModel,
 ) {
     when (page.panel) {
-        DetailPanel.CHOOSE_PLAY -> VersionDialog("Play a version", show, page) { video ->
+        DetailPanel.CHOOSE_PLAY -> VersionDialog(stringResource(R.string.play_a_version), show, page) { video ->
             page.closePanel()
             page.play(video.slug)
         }
-        DetailPanel.CHOOSE_DOWNLOAD -> VersionDialog("Download a version", show, page) { video ->
+        DetailPanel.CHOOSE_DOWNLOAD -> VersionDialog(stringResource(R.string.download_a_version), show, page) { video ->
             page.closePanel()
             page.onDownloadClick(state.downloadsBySlug[video.slug]) { viewModel.downloadMovie(video, it) }
         }
-        DetailPanel.CHOOSE_INFO -> VersionDialog("File info", show, page) { page.openFileInfo(it.slug) }
+        DetailPanel.CHOOSE_INFO -> VersionDialog(stringResource(R.string.file_info), show, page) { page.openFileInfo(it.slug) }
         DetailPanel.FILE_INFO -> page.fileInfoSlug?.let { MediaFileInfoDialog(it, viewModel, page::closePanel) }
         DetailPanel.DELETE -> ConfirmDialog(
-            title = "Delete ${show.name}?",
-            description = "This removes the title and its saved watch history and watch statuses " +
-                "from the server’s library.",
-            action = "Delete",
+            title = stringResource(R.string.delete_question, show.name),
+            description = stringResource(R.string.this_removes_the_title_and_its_saved),
+            action = stringResource(R.string.delete),
             onConfirm = viewModel::deleteShow,
             onDismiss = page::closePanel,
             busy = state.isManaging,
-            error = state.managementError,
+            error = state.managementError?.asString(),
         )
         DetailPanel.REMAP -> RemapTitleDialog(show, state, viewModel, page::closePanel)
         DetailPanel.MAPPINGS -> VideoMappingsDialog(show, state, viewModel, page::closePanel)

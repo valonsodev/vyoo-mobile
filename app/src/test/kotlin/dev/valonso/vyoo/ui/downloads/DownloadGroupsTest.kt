@@ -2,11 +2,15 @@ package dev.valonso.vyoo.ui.downloads
 
 import dev.valonso.vyoo.data.db.DownloadEntity
 import dev.valonso.vyoo.data.db.DownloadState
+import dev.valonso.vyoo.english
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class DownloadGroupsTest {
     private var nextId = 0L
 
@@ -68,10 +72,10 @@ class DownloadGroupsTest {
 
     @Test
     fun detailsTellWhatIsLeft() {
-        assertEquals("40m, 1.0 MB", download("a").finishedDetail())
-        assertEquals("10m left, 1.0 MB", download("a", percent = 75).finishedDetail())
-        assertEquals("Watched, 1.0 MB", download("a", percent = 97).finishedDetail())
-        assertEquals("3. Episode 3", download("a", 1, 3).episodeTitle(withSeason = false))
-        assertEquals("S1 E3, Episode 3", download("a", 1, 3).episodeTitle(withSeason = true))
+        assertEquals("40m, 1.0 MB", download("a").finishedDetail().english)
+        assertEquals("10m left, 1.0 MB", download("a", percent = 75).finishedDetail().english)
+        assertEquals("Watched, 1.0 MB", download("a", percent = 97).finishedDetail().english)
+        assertEquals("3. Episode 3", download("a", 1, 3).episodeTitle(withSeason = false).english)
+        assertEquals("S1 E3, Episode 3", download("a", 1, 3).episodeTitle(withSeason = true).english)
     }
 }

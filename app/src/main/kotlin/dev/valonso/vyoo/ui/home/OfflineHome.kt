@@ -18,8 +18,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.db.DownloadEntity
 import dev.valonso.vyoo.ui.components.AdaptiveFocusCard
 import dev.valonso.vyoo.ui.components.CenteredMessage
@@ -51,9 +53,9 @@ internal fun OfflineHome(
     }
     if (downloads.isEmpty()) {
         CenteredMessage(
-            title = "Offline mode is on",
-            body = "No downloaded videos yet. Turn off offline mode to stream or download from your Kyoo server.",
-            actionLabel = "Go back online",
+            title = stringResource(R.string.offline_mode_is_on),
+            body = stringResource(R.string.no_downloaded_videos_yet_turn_off_offline),
+            actionLabel = stringResource(R.string.go_back_online),
             onAction = onGoOnline,
             actionModifier = Modifier.tvFocusItem(focusRegistry, firstKey),
             requestActionFocus = allowFocusRestore,
@@ -65,7 +67,7 @@ internal fun OfflineHome(
         contentPadding = PaddingValues(horizontal = pagePadding, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item("header") { SectionHeader("Offline library", actionLabel = "Go online", onAction = onGoOnline) }
+        item("header") { SectionHeader(stringResource(R.string.offline_library), actionLabel = stringResource(R.string.go_online), onAction = onGoOnline) }
         items(downloads, key = { it.id }) { download ->
             OfflineCard(
                 download = download,

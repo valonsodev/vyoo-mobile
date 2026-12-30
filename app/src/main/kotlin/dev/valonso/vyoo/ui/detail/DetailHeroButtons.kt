@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -30,11 +31,16 @@ import dev.valonso.vyoo.ui.downloads.DownloadProgressButton
 import dev.valonso.vyoo.ui.downloads.ItemDownloadButton
 import dev.valonso.vyoo.ui.navigation.playLabel
 import dev.valonso.vyoo.ui.navigation.resumeFraction
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asString
+import dev.valonso.vyoo.util.asText
 import dev.valonso.vyoo.util.formatBytes
 import dev.valonso.vyoo.util.formatRuntimeMinutes
 import dev.valonso.vyoo.util.formatTimeLeft
+import dev.valonso.vyoo.util.joinText
+import dev.valonso.vyoo.util.textOf
 
 /** Play, the watchlist and downloads, over the technical details of a movie's file. */
 @Composable
@@ -59,7 +65,7 @@ internal fun DetailHeroButtons(
         ) {
             if (playSlug != null) {
                 AdaptiveActionButton(
-                    text = show.playLabel(),
+                    text = show.playLabel().asString(),
                     icon = R.drawable.ic_play_arrow,
                     primary = true,
                     progress = show.resumeFraction(),
@@ -91,7 +97,7 @@ internal fun DetailHeroButtons(
             if (show.isMovie && playSlug != null) {
                 ItemDownloadButton(
                     download = movieDownload,
-                    action = "Download movie",
+                    action = stringResource(R.string.download_movie),
                     onClick = { page.onDownloadClick(movieDownload) { viewModel.downloadMovie(quality = it) } },
                     onCancel = { movieDownload?.let { viewModel.cancelDownload(it.id) } },
                     size = layout.buttonSize,
@@ -107,7 +113,7 @@ internal fun DetailHeroButtons(
         val caption = remember(show) { show.playCaption() }
         if (playSlug != null && caption != null) {
             Text(
-                text = caption,
+                text = caption.asString(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -119,13 +125,13 @@ internal fun DetailHeroButtons(
 }
 
 /** What the button that plays a title goes on with: which episode, and how much of it is left. */
-internal fun Show.playCaption(): String? = when {
+internal fun Show.playCaption(): UiText? = when {
     isMovie -> formatTimeLeft(minutesLeft(runtime, watchStatus?.percent))
     isSerie -> nextEntry?.let { entry ->
         listOfNotNull(
-            entry.name?.takeIf { it.isNotBlank() },
+            entry.name?.takeIf { it.isNotBlank() }?.asText(),
             entry.timeLeftLabel() ?: formatRuntimeMinutes(entry.runtime),
-        ).joinToString(", ").ifBlank { null }
+        ).joinText(", ")
     }
     else -> null
 }
@@ -135,7 +141,7 @@ private fun WatchlistButton(status: WatchStatusValue?, size: Dp, onClick: () -> 
     val isTinted = status != null && !LocalIsTv.current
     AdaptiveIconCircleButton(
         icon = if (status != null) R.drawable.ic_bookmark else R.drawable.ic_bookmark_outline,
-        contentDescription = status?.label ?: "Add to watchlist",
+        contentDescription = stringResource(status?.label ?: R.string.add_to_watchlist),
         onClick = onClick,
         size = size,
         shape = RoundedCornerShape(6.dp),
@@ -159,11 +165,11 @@ private fun SeasonDownloadButton(progress: SeasonDownloadProgress?, size: Dp, on
     if (progress == null) return
     DownloadProgressButton(
         description = when {
-            progress.allDownloaded -> "Season downloaded"
+            progress.allDownloaded -> stringResource(R.string.season_downloaded)
             progress.active ->
-                "Download progress, ${progress.completed} of ${progress.batchSize} queued episodes ready"
-            progress.batchFinished -> "Download remaining episodes"
-            else -> "Download season"
+                stringResource(R.string.download_progress_of_queued_episodes_ready, progress.completed, progress.batchSize)
+            progress.batchFinished -> stringResource(R.string.download_remaining_episodes)
+            else -> stringResource(R.string.download_season)
         },
         onClick = { if (!progress.active && !progress.allDownloaded) onDownload() },
         size = size,
@@ -179,11 +185,11 @@ private fun MediaTechBadgeRow(info: VideoInfo) {
     val badges = remember(info) { info.techBadges() }
     if (badges.isEmpty()) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        badges.forEach { StaticLabel(it, cornerRadius = 3.dp, horizontalPadding = 7.dp, verticalPadding = 3.dp) }
+        badges.forEach { StaticLabel(it.asString(), cornerRadius = 3.dp, horizontalPadding = 7.dp, verticalPadding = 3.dp) }
     }
 }
 
-private fun VideoInfo.techBadges(): List<String> = buildList {
+private fun VideoInfo.techBadges(): List<UiText> = buildList {
     val video = videos.firstOrNull()
     video?.height?.let { height ->
         // Below the nominal heights, for films cropped to a wider picture.
@@ -193,20 +199,20 @@ private fun VideoInfo.techBadges(): List<String> = buildList {
                 height >= 1000 -> "1080p"
                 height >= 700 -> "720p"
                 else -> "${height}p"
-            },
+            }.asText(),
         )
     }
-    video?.codec?.takeIf { it.isNotBlank() }?.let { add(it.uppercase()) }
+    video?.codec?.takeIf { it.isNotBlank() }?.let { add(it.uppercase().asText()) }
     val audio = audios.firstOrNull()
-    audio?.codec?.takeIf { it.isNotBlank() }?.let { add(it.uppercase()) }
+    audio?.codec?.takeIf { it.isNotBlank() }?.let { add(it.uppercase().asText()) }
     when (audio?.channels) {
-        2 -> add("Stereo")
-        6 -> add("5.1")
-        8 -> add("7.1")
+        2 -> add(textOf(R.string.stereo))
+        6 -> add("5.1".asText())
+        8 -> add("7.1".asText())
     }
     when {
-        subtitles.any { it.isAssOrSsa } -> add("ASS")
-        subtitles.isNotEmpty() -> add("Subs")
+        subtitles.any { it.isAssOrSsa } -> add("ASS".asText())
+        subtitles.isNotEmpty() -> add(textOf(R.string.subs))
     }
-    this@techBadges.size?.takeIf { it > 0L }?.let { add(formatBytes(it)) }
+    this@techBadges.size?.takeIf { it > 0L }?.let { add(formatBytes(it).asText()) }
 }

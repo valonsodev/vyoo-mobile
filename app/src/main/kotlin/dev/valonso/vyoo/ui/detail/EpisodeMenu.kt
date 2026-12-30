@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.valonso.vyoo.R
@@ -31,7 +32,12 @@ import dev.valonso.vyoo.ui.components.HairlineProgressBar
 import dev.valonso.vyoo.ui.components.SheetAction
 import dev.valonso.vyoo.ui.components.WIDE_RATIO
 import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asString
+import dev.valonso.vyoo.util.asText
 import dev.valonso.vyoo.util.formatRuntimeMinutes
+import dev.valonso.vyoo.util.joinText
+import dev.valonso.vyoo.util.textOf
 
 /** What can be done with an episode besides playing it, starting with that. */
 @Composable
@@ -48,36 +54,36 @@ internal fun EpisodeMenu(
 ) {
     EntrySheet(
         entry = entry,
-        title = entry.numberedTitle(),
+        title = entry.numberedTitle().asString(),
         details = listOfNotNull(
             entry.displayCode(),
-            listOfNotNull(formatRuntimeMinutes(entry.runtime), entry.airDate?.take(10)).joinToString(", ").ifBlank { null },
+            listOfNotNull(formatRuntimeMinutes(entry.runtime), entry.airDate?.take(10)?.asText()).joinText(", "),
         ),
         description = entry.description,
         onDismiss = onDismiss,
         actions = buildList {
-            add(SheetAction(if (entry.isOngoing) "Resume" else "Play", R.drawable.ic_play_arrow) { onPlay(false) })
+            add(SheetAction(textOf(if (entry.isOngoing) R.string.resume else R.string.play), R.drawable.ic_play_arrow) { onPlay(false) })
             if (entry.isOngoing) {
-                add(SheetAction("Play from the beginning", R.drawable.ic_replay) { onPlay(true) })
+                add(SheetAction(textOf(R.string.play_from_the_beginning), R.drawable.ic_replay) { onPlay(true) })
             }
             add(downloadAction(download, onDownloadClick, onCancelDownload))
             if (!isGuest) {
-                add(SheetAction(if (entry.isWatched) "Mark as unwatched" else "Mark as watched", R.drawable.ic_visibility) {
+                add(SheetAction(textOf(if (entry.isWatched) R.string.mark_as_unwatched else R.string.mark_as_watched), R.drawable.ic_visibility) {
                     onSetWatched(!entry.isWatched)
                 })
             }
-            add(SheetAction("File info", R.drawable.ic_info, onClick = onFileInfo))
+            add(SheetAction(textOf(R.string.file_info), R.drawable.ic_info, onClick = onFileInfo))
         },
     )
 }
 
 private fun downloadAction(download: DownloadEntity?, onClick: () -> Unit, onCancel: () -> Unit): SheetAction =
     when (download?.status) {
-        null -> SheetAction("Download episode", R.drawable.ic_download, onClick = onClick)
-        DownloadState.COMPLETED -> SheetAction("Remove download", R.drawable.ic_delete, onClick = onClick)
-        DownloadState.FAILED -> SheetAction("Retry download", R.drawable.ic_refresh, onClick = onClick)
+        null -> SheetAction(textOf(R.string.download_episode), R.drawable.ic_download, onClick = onClick)
+        DownloadState.COMPLETED -> SheetAction(textOf(R.string.remove_download), R.drawable.ic_delete, onClick = onClick)
+        DownloadState.FAILED -> SheetAction(textOf(R.string.retry_download), R.drawable.ic_refresh, onClick = onClick)
         DownloadState.QUEUED, DownloadState.PREPARING, DownloadState.DOWNLOADING ->
-            SheetAction("Cancel download", R.drawable.ic_close, onClick = onCancel)
+            SheetAction(textOf(R.string.cancel_download), R.drawable.ic_close, onClick = onCancel)
     }
 
 /** Dimmed once there is nothing to play in it anymore, or not yet. */
@@ -89,7 +95,7 @@ internal fun EpisodeThumbnail(entry: Entry, modifier: Modifier = Modifier) {
             ArtworkImage(
                 url = LocalArtwork.current.thumbnail(entry, ImageQuality.LOW),
                 contentDescription = null,
-                fallbackTitle = entry.displayCode() ?: entry.displayTitle(),
+                fallbackTitle = (entry.displayCode() ?: entry.displayTitle()).asString(),
             )
         }
         if (entry.isOngoing) {
@@ -106,31 +112,31 @@ internal fun EpisodeDetail(entry: Entry, download: DownloadEntity?) {
         if (entry.isWatched) SmallIcon(R.drawable.ic_check, contentDescription = null)
         val text = listOfNotNull(
             when {
-                !isPlayable -> "Unavailable"
-                entry.isWatched -> "Watched"
+                !isPlayable -> textOf(R.string.not_available)
+                entry.isWatched -> textOf(R.string.watched)
                 else -> entry.timeLeftLabel() ?: formatRuntimeMinutes(entry.runtime)
             },
             // Tells why there is nothing to play yet.
-            entry.airDate?.take(10)?.takeIf { !isPlayable },
+            entry.airDate?.take(10)?.takeIf { !isPlayable }?.asText(),
             download?.progressText(),
-        ).joinToString(", ")
+        ).joinText(", ")
         Text(
-            text = text,
+            text = text?.asString().orEmpty(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
-        if (download?.isCompleted == true) SmallIcon(R.drawable.ic_download_done, contentDescription = "Downloaded")
+        if (download?.isCompleted == true) SmallIcon(R.drawable.ic_download_done, contentDescription = stringResource(R.string.downloaded))
     }
 }
 
-private fun DownloadEntity.progressText(): String? = when (status) {
-    DownloadState.QUEUED -> "download queued"
-    DownloadState.PREPARING -> "preparing download"
-    DownloadState.DOWNLOADING -> "downloading ${(progressFraction * 100).toInt()}%"
-    DownloadState.FAILED -> "download failed"
+private fun DownloadEntity.progressText(): UiText? = when (status) {
+    DownloadState.QUEUED -> textOf(R.string.download_queued_inline)
+    DownloadState.PREPARING -> textOf(R.string.preparing_download)
+    DownloadState.DOWNLOADING -> textOf(R.string.downloading, (progressFraction * 100).toInt())
+    DownloadState.FAILED -> textOf(R.string.download_failed_inline)
     DownloadState.COMPLETED -> null
 }
 

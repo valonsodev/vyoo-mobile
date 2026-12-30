@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.valonso.vyoo.R
@@ -23,6 +24,7 @@ import dev.valonso.vyoo.data.db.DownloadEntity
 import dev.valonso.vyoo.data.model.Entry
 import dev.valonso.vyoo.ui.components.AdaptiveFocusCard
 import dev.valonso.vyoo.ui.components.AdaptiveIconCircleButton
+import dev.valonso.vyoo.util.asString
 
 /**
  * An episode on TV. Its menu opens from the button next to it, or with a long press of OK.
@@ -67,7 +69,7 @@ internal fun TvEpisodeRow(
         if (videoSlug != null) {
             AdaptiveIconCircleButton(
                 icon = R.drawable.ic_more_vert,
-                contentDescription = "Options for ${entry.numberedTitle()}",
+                contentDescription = stringResource(R.string.options_for, entry.numberedTitle().asString()),
                 onClick = openMenu,
                 size = 42.dp,
                 shape = RoundedCornerShape(6.dp),
@@ -97,7 +99,7 @@ private fun Summary(entry: Entry, download: DownloadEntity?, modifier: Modifier 
     val isToWatch = entry.playableVideoSlug() != null && !entry.isWatched
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            text = entry.numberedTitle(),
+            text = entry.numberedTitle().asString(),
             style = MaterialTheme.typography.titleMedium,
             color = if (isToWatch) colors.onSurface else colors.onSurfaceVariant,
             maxLines = 1,

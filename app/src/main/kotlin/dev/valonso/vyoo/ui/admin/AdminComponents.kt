@@ -1,5 +1,6 @@
 package dev.valonso.vyoo.ui.admin
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,10 +16,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.ui.Paged
 import dev.valonso.vyoo.ui.components.AdaptiveActionButton
 import dev.valonso.vyoo.ui.components.StateMessagePanel
+import dev.valonso.vyoo.util.asString
 
 /**
  * The items of a paged list as [content] shows them, then a button for its next page. While there are none to show, a
@@ -26,7 +30,7 @@ import dev.valonso.vyoo.ui.components.StateMessagePanel
  */
 internal fun <T> LazyListScope.pagedContent(
     paged: Paged<T>,
-    emptyMessage: String,
+    @StringRes emptyMessage: Int,
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     content: LazyListScope.(List<T>) -> Unit,
@@ -34,18 +38,23 @@ internal fun <T> LazyListScope.pagedContent(
     when {
         paged.items.isNotEmpty() -> {
             content(paged.items)
-            if (paged.error != null) item(key = "error") { DetailText(paged.error, Modifier.padding(16.dp)) }
+            if (paged.error != null) item(key = "error") { DetailText(paged.error.asString(), Modifier.padding(16.dp)) }
             if (paged.next != null) {
                 item(key = "load_more") { LoadMoreRow(loading = paged.isLoading || paged.isLoadingMore, onLoadMore) }
             }
         }
         paged.isLoading -> item { CenteredSpinner() }
         paged.error != null -> item {
-            StateMessagePanel(title = "Couldn't load", body = paged.error, actionLabel = "Retry", onAction = onRetry)
+            StateMessagePanel(
+                title = stringResource(R.string.couldnt_load),
+                body = paged.error.asString(),
+                actionLabel = stringResource(R.string.retry),
+                onAction = onRetry,
+            )
         }
         else -> item {
             Text(
-                emptyMessage,
+                stringResource(emptyMessage),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp),
             )
@@ -66,7 +75,7 @@ private fun LoadMoreRow(loading: Boolean, onClick: () -> Unit) {
         if (loading) {
             CircularProgressIndicator(Modifier.size(24.dp))
         } else {
-            AdaptiveActionButton("Load more", onClick, primary = false)
+            AdaptiveActionButton(stringResource(R.string.load_more), onClick, primary = false)
         }
     }
 }

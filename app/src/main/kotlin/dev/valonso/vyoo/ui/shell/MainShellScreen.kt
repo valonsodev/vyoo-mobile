@@ -1,6 +1,7 @@
 package dev.valonso.vyoo.ui.shell
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,13 +24,13 @@ import dev.valonso.vyoo.ui.search.SearchViewModel
 import dev.valonso.vyoo.ui.theme.LocalIsTv
 
 /** The app's main pages. History and Search are only tabs on TV: phones open them as pages of their own. */
-enum class MainTab(val label: String) {
-    HOME("Home"),
-    LIBRARY("Library"),
-    WATCHLIST("Watchlist"),
-    HISTORY("History"),
-    DOWNLOADS("Downloads"),
-    SEARCH("Search"),
+enum class MainTab(@param:StringRes val label: Int) {
+    HOME(R.string.home),
+    LIBRARY(R.string.library),
+    WATCHLIST(R.string.watchlist),
+    HISTORY(R.string.history),
+    DOWNLOADS(R.string.downloads),
+    SEARCH(R.string.search),
 }
 
 @get:DrawableRes

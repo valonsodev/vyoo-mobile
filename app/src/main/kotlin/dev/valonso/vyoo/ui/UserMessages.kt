@@ -1,7 +1,11 @@
 package dev.valonso.vyoo.ui
 
+import androidx.annotation.StringRes
+import dev.valonso.vyoo.R
+import dev.valonso.vyoo.util.UiText
 import dev.valonso.vyoo.util.launchLogged
 import dev.valonso.vyoo.util.runSuspendCatching
+import dev.valonso.vyoo.util.textOf
 import dev.valonso.vyoo.util.userMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -11,10 +15,10 @@ import kotlinx.coroutines.launch
 
 /** Short notices from a view model for the snackbar of its page, each shown once. */
 class UserMessages {
-    private val channel = Channel<String>(Channel.BUFFERED)
-    val flow: Flow<String> = channel.receiveAsFlow()
+    private val channel = Channel<UiText>(Channel.BUFFERED)
+    val flow: Flow<UiText> = channel.receiveAsFlow()
 
-    fun show(message: String) {
+    fun show(message: UiText) {
         channel.trySend(message)
     }
 
@@ -37,7 +41,7 @@ fun CoroutineScope.launchReporting(
 /** How the last edit made from a dialog is going. */
 data class EditState(
     val busy: Boolean = false,
-    val error: String? = null,
+    val error: UiText? = null,
     /** Bumped when an edit succeeds, so that the dialog that started it can close. */
     val done: Int = 0,
 )
@@ -54,7 +58,7 @@ class EditRunner(
      * Runs [block], then says [success]. An error is left for the dialog that asked for the edit to
      * show or, when there is [noDialog], told like any other message.
      */
-    fun run(success: String?, noDialog: Boolean = false, block: suspend () -> Unit) {
+    fun run(success: UiText?, noDialog: Boolean = false, block: suspend () -> Unit) {
         if (isRunning) return
         isRunning = true
         update { it.copy(busy = true, error = null) }
@@ -77,6 +81,7 @@ class EditRunner(
 }
 
 /** For progress kept on the device until the server takes it. */
-internal const val PROGRESS_QUEUED_NOTICE = "Saved locally — will sync when server accepts progress."
+internal val PROGRESS_QUEUED_NOTICE = textOf(R.string.saved_locally_will_sync_when_server_accepts)
 
-private const val GENERIC_ERROR = "Something went wrong."
+@StringRes
+private val GENERIC_ERROR = R.string.something_went_wrong

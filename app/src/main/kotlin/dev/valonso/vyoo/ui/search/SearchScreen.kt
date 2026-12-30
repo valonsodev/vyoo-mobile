@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
@@ -71,6 +72,7 @@ import dev.valonso.vyoo.ui.components.tvFocusItem
 import dev.valonso.vyoo.ui.library.FiltersChip
 import dev.valonso.vyoo.ui.library.LibraryFiltersSheet
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.asString
 import dev.valonso.vyoo.util.genreLabel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -114,7 +116,7 @@ fun SearchScreen(
     }
     // What is on the page before searching for anything.
     val showsLanding = !state.isOffline && !state.isSearching
-    LaunchedEffect(showsLanding, state.genres.isEmpty()) { if (showsLanding) viewModel.loadGenres() }
+    LaunchedEffect(showsLanding, state.genres == null) { if (showsLanding) viewModel.loadGenres() }
     // Back from a genre goes to the others.
     var openGenre by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler(enabled = allowFocusRestore && !state.isOffline && state.query.isBlank() && state.isSearching) {
@@ -190,7 +192,7 @@ fun SearchScreen(
             focusRegistry = focusRegistry,
         )
         val bottomInset = if (isOwnPage) WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp
-        if (showsLanding && (state.genres.isNotEmpty() || state.recentSearches.isNotEmpty())) {
+        if (showsLanding && (state.genres?.isEmpty() != true || state.recentSearches.isNotEmpty())) {
             SearchLanding(
                 recentSearches = state.recentSearches,
                 genres = state.genres,
@@ -274,7 +276,7 @@ private fun SearchBar(
         if (onBack != null) {
             AdaptiveIconCircleButton(
                 icon = R.drawable.ic_arrow_back,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.back),
                 onClick = onBack,
                 size = 42.dp,
                 shape = RoundedCornerShape(8.dp),
@@ -285,7 +287,7 @@ private fun SearchBar(
         SearchField(
             value = query,
             onValueChange = onQueryChange,
-            placeholder = if (state.isOffline) "Search downloads" else "Search library",
+            placeholder = stringResource(if (state.isOffline) R.string.search_downloads else R.string.search_library),
             onSearch = onSearch,
             focusRequester = fieldFocus,
             modifier = Modifier.weight(1f),
@@ -310,31 +312,31 @@ private fun SearchResults(
 ) {
     val found by shows.state.collectAsStateWithLifecycle()
     val error = found.error
+    // Without a query, one genre is what the page is about.
+    val heading = state.filters.genres.singleOrNull()?.takeIf { state.query.isBlank() }?.let(::genreLabel)
     when {
         !state.isSearching -> CenteredMessage(
-            title = "Find something to watch",
-            body = "Type a title to search your library, or roll the dice for a random pick.",
+            title = stringResource(R.string.find_something_to_watch),
+            body = stringResource(R.string.type_a_title_to_search_your_library),
         )
         state.isOffline -> when {
             state.downloads == null -> Unit
             state.downloads.isEmpty() -> CenteredMessage(
-                title = "No matching downloads",
-                body = "Nothing in your offline downloads matches \"${state.query}\".",
+                title = stringResource(R.string.no_matching_downloads),
+                body = stringResource(R.string.nothing_in_your_offline_downloads_matches, state.query),
             )
             else -> DownloadResults(state.downloads, onPlayOffline, bottomInset, focusRegistry)
         }
         found.isInitialLoading -> PosterGridSkeleton(bottomPadding = 20.dp + bottomInset)
         // Another search is another list: it starts from the top.
         found.items.isNotEmpty() -> key(state.query, state.filters) {
-            // Without a query, one genre is what the page is about.
-            val heading = state.filters.genres.singleOrNull()?.takeIf { state.query.isBlank() }?.let(::genreLabel)
-            ShowResults(heading, shows, found, onOpenShow, bottomInset, focusRegistry)
+            ShowResults(heading?.asString(), shows, found, onOpenShow, bottomInset, focusRegistry)
         }
-        error != null -> CenteredMessage("Search failed", error, "Retry", onRetry)
-        state.query.isBlank() -> CenteredMessage("No matching titles", "Try clearing your filters.")
+        error != null -> CenteredMessage(stringResource(R.string.search_failed), error.asString(), stringResource(R.string.retry), onRetry)
+        state.query.isBlank() -> CenteredMessage(stringResource(R.string.no_matching_titles), stringResource(R.string.try_clearing_your_filters))
         else -> CenteredMessage(
-            title = "No results for \"${state.query}\"",
-            body = "Try another spelling or a shorter keyword.",
+            title = stringResource(R.string.no_results_for, state.query),
+            body = stringResource(R.string.try_another_spelling_or_a_shorter_keyword),
         )
     }
 }
@@ -354,7 +356,11 @@ private fun ShowResults(
     val (collections, titles) = remember(found.items) { found.items.partition { it.isCollection } }
     val gridState = rememberLazyGridState()
     LoadMoreEffect(gridState, shows)
-    CardGrid(state = gridState, topPadding = 10.dp, bottomPadding = (if (isTv) 64.dp else 20.dp) + bottomInset) {
+    CardGrid(
+        state = gridState,
+        topPadding = RESULTS_TOP_PADDING,
+        bottomPadding = (if (isTv) 64.dp else 20.dp) + bottomInset,
+    ) {
         if (heading != null) fullWidthItem("heading") { SectionHeader(heading) }
         showPosters(titles, "search_show", focusRegistry, onOpen, titleMaxLines = 2)
         if (collections.isNotEmpty()) {
@@ -363,7 +369,7 @@ private fun ShowResults(
                     modifier = Modifier.padding(top = if (titles.isNotEmpty()) 12.dp else 0.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    SectionHeader("Collections")
+                    SectionHeader(stringResource(R.string.collections))
                     LazyRow(
                         contentPadding = PaddingValues(if (isTv) 8.dp else 0.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -415,3 +421,4 @@ private fun DownloadResults(
 private const val FIELD_KEY = "search_input"
 internal const val FILTERS_KEY = "search_filters"
 private const val FOCUS_ATTEMPTS = 10
+private val RESULTS_TOP_PADDING = 10.dp

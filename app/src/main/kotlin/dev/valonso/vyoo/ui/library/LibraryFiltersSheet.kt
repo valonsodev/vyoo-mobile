@@ -22,7 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.AiringStatus
 import dev.valonso.vyoo.data.model.LibraryFilters
 import dev.valonso.vyoo.data.model.LibraryKindFilter
@@ -30,6 +32,7 @@ import dev.valonso.vyoo.data.model.WatchStatusValue
 import dev.valonso.vyoo.ui.components.AdaptiveChip
 import dev.valonso.vyoo.ui.components.AdaptiveSheet
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.asString
 import dev.valonso.vyoo.util.genreLabel
 import kotlinx.coroutines.launch
 
@@ -57,10 +60,14 @@ internal fun LibraryFiltersSheet(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text("Filters", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                stringResource(R.string.filters),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
             if (filters.activeCount > 0) {
                 AdaptiveChip(
-                    label = "Clear",
+                    label = stringResource(R.string.clear),
                     selected = false,
                     onClick = {
                         scope.launch {
@@ -84,10 +91,10 @@ internal fun LibraryFiltersSheet(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item("kind") {
-                ChipGroup("Type") {
+                ChipGroup(stringResource(R.string.type)) {
                     LibraryKindFilter.entries.forEachIndexed { index, kind ->
                         AdaptiveChip(
-                            label = kind.label,
+                            label = stringResource(kind.label),
                             selected = filters.kindFilter == kind,
                             onClick = { onChange(filters.copy(kindFilter = kind)) },
                             modifier = if (index == 0) Modifier.focusRequester(firstFocus) else Modifier,
@@ -97,11 +104,11 @@ internal fun LibraryFiltersSheet(
             }
             if (isSignedIn) {
                 item("watch_status") {
-                    ChipGroup("Watch status") {
+                    ChipGroup(stringResource(R.string.watch_status)) {
                         AnyChip(filters.watchStatus) { onChange(filters.copy(watchStatus = null)) }
                         WatchStatusValue.entries.forEach { status ->
                             AdaptiveChip(
-                                label = status.label,
+                                label = stringResource(status.label),
                                 selected = filters.watchStatus == status,
                                 onClick = { onChange(filters.toggleWatchStatus(status)) },
                             )
@@ -110,11 +117,11 @@ internal fun LibraryFiltersSheet(
                 }
             }
             item("airing_status") {
-                ChipGroup("Status") {
+                ChipGroup(stringResource(R.string.status)) {
                     AnyChip(filters.airingStatus) { onChange(filters.copy(airingStatus = null)) }
                     AiringStatus.entries.forEach { status ->
                         AdaptiveChip(
-                            label = status.label,
+                            label = stringResource(status.label),
                             selected = filters.airingStatus == status,
                             onClick = { onChange(filters.toggleAiringStatus(status)) },
                         )
@@ -122,7 +129,7 @@ internal fun LibraryFiltersSheet(
                 }
             }
             item("rating") {
-                ChipGroup("Minimum TMDB score") {
+                ChipGroup(stringResource(R.string.minimum_tmdb_score)) {
                     AnyChip(filters.minRating) { onChange(filters.copy(minRating = null)) }
                     LibraryFilters.MIN_RATING_OPTIONS.forEach { (score, label) ->
                         AdaptiveChip(
@@ -134,9 +141,9 @@ internal fun LibraryFiltersSheet(
                 }
             }
             item("availability") {
-                ChipGroup("Availability") {
+                ChipGroup(stringResource(R.string.availability)) {
                     AdaptiveChip(
-                        label = "Available only",
+                        label = stringResource(R.string.available_only),
                         selected = filters.availableOnly,
                         onClick = { onChange(filters.copy(availableOnly = !filters.availableOnly)) },
                     )
@@ -144,10 +151,10 @@ internal fun LibraryFiltersSheet(
             }
             item("genres") {
                 val count = filters.genres.size
-                ChipGroup(if (count > 1) "Genres (must match all $count)" else "Genres") {
+                ChipGroup(if (count > 1) stringResource(R.string.genres_must_match_all, count) else stringResource(R.string.genres)) {
                     LibraryFilters.ALL_GENRES.forEach { genre ->
                         AdaptiveChip(
-                            label = genreLabel(genre),
+                            label = genreLabel(genre).asString(),
                             selected = genre in filters.genres,
                             onClick = { onChange(filters.toggleGenre(genre)) },
                         )
@@ -160,7 +167,7 @@ internal fun LibraryFiltersSheet(
 
 @Composable
 private fun AnyChip(current: Any?, onClick: () -> Unit) =
-    AdaptiveChip(label = "Any", selected = current == null, onClick = onClick)
+    AdaptiveChip(label = stringResource(R.string.filter_any), selected = current == null, onClick = onClick)
 
 @Composable
 private fun ChipGroup(label: String, content: @Composable () -> Unit) {

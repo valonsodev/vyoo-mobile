@@ -1,5 +1,6 @@
 package dev.valonso.vyoo.player
 
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.Artwork
 import dev.valonso.vyoo.data.api.CatalogApi
 import dev.valonso.vyoo.data.api.ImageQuality
@@ -7,6 +8,7 @@ import dev.valonso.vyoo.data.db.DownloadEntity
 import dev.valonso.vyoo.data.model.Entry
 import dev.valonso.vyoo.util.formatRuntimeMinutes
 import dev.valonso.vyoo.util.runSuspendCatching
+import dev.valonso.vyoo.util.textOf
 import dev.valonso.vyoo.util.userMessage
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -83,7 +85,7 @@ internal class EpisodeList(
                 it.copy(
                     isLoading = false,
                     // Those there are can still be played.
-                    error = failure?.userMessage("Could not load episodes.").takeIf { _ -> it.episodes.isEmpty() },
+                    error = failure?.userMessage(R.string.could_not_load_episodes_error).takeIf { _ -> it.episodes.isEmpty() },
                 )
             }
         }
@@ -99,7 +101,7 @@ private fun Entry.toPlayerEpisode(playing: PlaybackItem.Online, artwork: Artwork
         videoSlug = slug,
         downloadId = null,
         title = numberedTitle(),
-        detail = if (isWatched) "Watched" else timeLeftLabel() ?: formatRuntimeMinutes(runtime),
+        detail = if (isWatched) textOf(R.string.watched) else timeLeftLabel() ?: formatRuntimeMinutes(runtime),
         thumbnail = artwork.thumbnail(this, ImageQuality.LOW),
         progress = progress?.progressFraction ?: 0f,
         isCurrent = isCurrent,

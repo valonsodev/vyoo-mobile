@@ -1,6 +1,12 @@
 package dev.valonso.vyoo.data.model
 
+import androidx.annotation.StringRes
+import dev.valonso.vyoo.R
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asText
+import dev.valonso.vyoo.util.followedBy
 import dev.valonso.vyoo.util.formatTimeLeft
+import dev.valonso.vyoo.util.textOf
 import java.util.Locale
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -20,19 +26,19 @@ enum class EntryKind {
 }
 
 @Serializable
-enum class WatchStatusValue(val apiValue: String, val label: String) {
-    @SerialName("watching") WATCHING("watching", "Watching"),
-    @SerialName("completed") COMPLETED("completed", "Completed"),
-    @SerialName("planned") PLANNED("planned", "Plan to watch"),
-    @SerialName("rewatching") REWATCHING("rewatching", "Rewatching"),
-    @SerialName("dropped") DROPPED("dropped", "Dropped"),
+enum class WatchStatusValue(val apiValue: String, @param:StringRes val label: Int) {
+    @SerialName("watching") WATCHING("watching", R.string.watching),
+    @SerialName("completed") COMPLETED("completed", R.string.completed),
+    @SerialName("planned") PLANNED("planned", R.string.plan_to_watch),
+    @SerialName("rewatching") REWATCHING("rewatching", R.string.rewatching),
+    @SerialName("dropped") DROPPED("dropped", R.string.dropped),
 }
 
 @Serializable
-enum class AiringStatus(val apiValue: String, val label: String) {
-    @SerialName("airing") AIRING("airing", "Airing"),
-    @SerialName("finished") FINISHED("finished", "Finished"),
-    @SerialName("planned") PLANNED("planned", "Planned"),
+enum class AiringStatus(val apiValue: String, @param:StringRes val label: Int) {
+    @SerialName("airing") AIRING("airing", R.string.airing),
+    @SerialName("finished") FINISHED("finished", R.string.finished),
+    @SerialName("planned") PLANNED("planned", R.string.planned),
 }
 
 @Serializable
@@ -131,13 +137,14 @@ data class Extra(
     val thumbnail: KImage? = null,
     val progress: Progress? = null,
 ) {
-    fun kindLabel(): String = when (kind.lowercase(Locale.ROOT)) {
-        "trailer" -> "Trailer"
-        "interview" -> "Interview"
-        "behind-the-scene" -> "Behind the scenes"
-        "deleted-scene" -> "Deleted scene"
-        "blooper" -> "Bloopers"
-        else -> "Extra"
+    @StringRes
+    fun kindLabel(): Int = when (kind.lowercase(Locale.ROOT)) {
+        "trailer" -> R.string.trailer
+        "interview" -> R.string.interview
+        "behind-the-scene" -> R.string.behind_the_scenes
+        "deleted-scene" -> R.string.deleted_scene
+        "blooper" -> R.string.bloopers
+        else -> R.string.extra
     }
 }
 
@@ -211,7 +218,7 @@ data class Show(
             ?: rating.values.firstOrNull()
             ?: return null
         if (score <= 0) return null
-        return String.format(Locale.US, "%.1f", score / 10.0)
+        return String.format(Locale.getDefault(), "%.1f", score / 10.0)
     }
 
     fun playableVideoSlug(): String? = when (kind) {
@@ -280,30 +287,30 @@ data class Entry(
 ) {
     fun playableVideoSlug(): String? = videos.firstOrNull()?.slug
 
-    fun displayCode(): String? = when (kind) {
+    fun displayCode(): UiText? = when (kind) {
         EntryKind.EPISODE -> when {
             episodeNumber == null -> null
-            seasonNumber == null -> "E$episodeNumber"
-            else -> "S$seasonNumber E$episodeNumber"
+            seasonNumber == null -> textOf(R.string.episode_code, episodeNumber)
+            else -> textOf(R.string.season_episode_code, seasonNumber, episodeNumber)
         }
-        EntryKind.SPECIAL -> number?.let { "SP$it" } ?: "Special"
+        EntryKind.SPECIAL -> number?.let { textOf(R.string.special_code, it) } ?: textOf(R.string.special)
         EntryKind.MOVIE -> null
     }
 
-    fun displayTitle(): String = name?.takeIf { it.isNotBlank() }
+    fun displayTitle(): UiText = name?.takeIf { it.isNotBlank() }?.asText()
         ?: displayCode()
-        ?: slug
+        ?: slug.asText()
 
     /** The title in a list of its season: "3. The Dragon". */
-    fun numberedTitle(): String =
-        if (kind == EntryKind.EPISODE && episodeNumber != null) "$episodeNumber. ${displayTitle()}" else displayTitle()
+    fun numberedTitle(): UiText =
+        if (kind == EntryKind.EPISODE && episodeNumber != null) "$episodeNumber.".asText().followedBy(displayTitle(), " ") else displayTitle()
 
     val isOngoing: Boolean get() = progress?.isOngoing == true
 
     val isWatched: Boolean get() = progress?.isWatched == true
 
     /** "14m left" of an entry left halfway. */
-    fun timeLeftLabel(): String? = formatTimeLeft(minutesLeft(runtime, progress?.percent))
+    fun timeLeftLabel(): UiText? = formatTimeLeft(minutesLeft(runtime, progress?.percent))
 
     fun bestThumbnail(preferOriginal: Boolean): KImage? =
         thumbnail ?: show?.bestBackdrop(preferOriginal) ?: poster ?: show?.bestPoster(preferOriginal)
@@ -322,10 +329,10 @@ data class Season(
     val endAir: String? = null,
     val poster: KImage? = null,
 ) {
-    fun displayName(showName: String? = null): String {
-        val numbered = if (seasonNumber == 0) "Specials" else "Season $seasonNumber"
+    fun displayName(showName: String? = null): UiText {
+        val numbered = if (seasonNumber == 0) textOf(R.string.specials) else textOf(R.string.season_number, seasonNumber)
         val repeatsShow = !showName.isNullOrBlank() && name.orEmpty().startsWith(showName, ignoreCase = true)
-        return if (name.isNullOrBlank() || repeatsShow) numbered else name
+        return if (name.isNullOrBlank() || repeatsShow) numbered else name.asText()
     }
 }
 

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.Entry
 import dev.valonso.vyoo.data.model.ShowKind
@@ -17,6 +18,10 @@ import dev.valonso.vyoo.ui.components.WatchStatusSheet
 import dev.valonso.vyoo.ui.downloads.rememberDownloadNotificationRequest
 import dev.valonso.vyoo.ui.navigation.PlayVideo
 import dev.valonso.vyoo.ui.navigation.playOrOpen
+import dev.valonso.vyoo.util.asString
+import dev.valonso.vyoo.util.asText
+import dev.valonso.vyoo.util.joinText
+import dev.valonso.vyoo.util.textOf
 
 /** The menu of an entry on Home, and what it goes on to ask. One of these is open at most. */
 @Stable
@@ -54,7 +59,7 @@ internal fun EntryMenu(
     val open = menu.open ?: return
     val entry = open.entry
     val show = entry.show
-    val title = show?.name ?: entry.displayTitle()
+    val title = show?.name ?: entry.displayTitle().asString()
     val download = { quality: DownloadQuality? ->
         viewModel.download(entry, quality)
         requestNotifications()
@@ -64,40 +69,40 @@ internal fun EntryMenu(
             entry = entry,
             title = title,
             details = listOfNotNull(
-                listOfNotNull(entry.displayCode(), entry.name?.takeIf { it.isNotBlank() && it != title })
-                    .joinToString(", ").ifBlank { null },
+                listOfNotNull(entry.displayCode(), entry.name?.takeIf { it.isNotBlank() && it != title }?.asText())
+                    .joinText(", "),
                 entry.timeLeftLabel(),
             ),
             onDismiss = menu::close,
             actions = buildList {
                 val videoSlug = entry.playableVideoSlug()
                 if (videoSlug != null) {
-                    add(SheetAction(if (entry.isOngoing) "Resume" else "Play", R.drawable.ic_play_arrow) {
+                    add(SheetAction(textOf(if (entry.isOngoing) R.string.resume else R.string.play), R.drawable.ic_play_arrow) {
                         entry.playOrOpen(onPlayVideo, onOpenShow)
                     })
-                    if (entry.isOngoing) add(SheetAction("Play from the beginning", R.drawable.ic_replay) {
+                    if (entry.isOngoing) add(SheetAction(textOf(R.string.play_from_the_beginning), R.drawable.ic_replay) {
                         onPlayVideo(videoSlug, true, null)
                     })
                 }
-                if (show != null) add(SheetAction(if (show.isSerie) "Go to series" else "Details", R.drawable.ic_info) {
+                if (show != null) add(SheetAction(textOf(if (show.isSerie) R.string.go_to_series else R.string.details), R.drawable.ic_info) {
                     onOpenShow(show.kind, show.slug)
                 })
                 if (show != null && videoSlug != null && videoSlug !in state.downloadedSlugs) {
-                    add(SheetAction(if (show.isMovie) "Download movie" else "Download episode", R.drawable.ic_download) {
+                    add(SheetAction(textOf(if (show.isMovie) R.string.download_movie else R.string.download_episode), R.drawable.ic_download) {
                         if (askDownloadQuality) menu.goTo(open, EntryMenuState.Step.DOWNLOAD_QUALITY) else download(null)
                     })
                 }
                 // Guests have no next up, nor anything to mark.
                 if (state.isSignedIn) {
-                    if (!entry.isWatched) add(SheetAction("Mark as watched", R.drawable.ic_visibility) {
+                    if (!entry.isWatched) add(SheetAction(textOf(R.string.mark_as_watched), R.drawable.ic_visibility) {
                         viewModel.markWatched(entry)
                     })
-                    if (show != null) add(SheetAction("Change watch status", R.drawable.ic_bookmark) {
+                    if (show != null) add(SheetAction(textOf(R.string.change_watch_status), R.drawable.ic_bookmark) {
                         menu.goTo(open, EntryMenuState.Step.WATCH_STATUS)
                     })
                 }
                 if (open.isNextUp && show != null) {
-                    add(SheetAction("Remove from Continue watching", R.drawable.ic_close) {
+                    add(SheetAction(textOf(R.string.remove_from_continue_watching), R.drawable.ic_close) {
                         menu.goTo(open, EntryMenuState.Step.REMOVE)
                     })
                 }
@@ -116,10 +121,9 @@ internal fun EntryMenu(
             menu.close()
         }
         EntryMenuState.Step.REMOVE -> ConfirmDialog(
-            title = "Remove $title?",
-            description = "It leaves Continue watching and your watchlist until you play it again. " +
-                "What you have watched stays marked.",
-            action = "Remove",
+            title = stringResource(R.string.remove_question, title),
+            description = stringResource(R.string.it_leaves_continue_watching_and_your_watchlist),
+            action = stringResource(R.string.remove),
             onConfirm = {
                 viewModel.setWatchStatus(entry, null)
                 menu.close()

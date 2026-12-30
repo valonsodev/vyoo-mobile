@@ -9,7 +9,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.Show
 import dev.valonso.vyoo.ui.PagedList
 import dev.valonso.vyoo.ui.components.CardGrid
@@ -23,6 +25,7 @@ import dev.valonso.vyoo.ui.components.TvFocusRegistry
 import dev.valonso.vyoo.ui.components.pagingFooter
 import dev.valonso.vyoo.ui.components.showPosters
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.asString
 
 /**
  * The posters of [shows] below a [toolbar], or [empty] when there are none. The toolbar gets where to
@@ -77,7 +80,7 @@ internal fun ShowGridPage(
                     pagingFooter(paged, onRetry = shows::retry)
                 }
             }
-            error != null -> CenteredMessage(errorTitle, error, "Retry", onReload)
+            error != null -> CenteredMessage(errorTitle, error.asString(), stringResource(R.string.retry), onReload)
             else -> empty()
         }
     }

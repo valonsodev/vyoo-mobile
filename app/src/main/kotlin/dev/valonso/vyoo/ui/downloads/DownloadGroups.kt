@@ -1,7 +1,12 @@
 package dev.valonso.vyoo.ui.downloads
 
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.db.DownloadEntity
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asText
+import dev.valonso.vyoo.util.followedBy
 import dev.valonso.vyoo.util.formatBytes
+import dev.valonso.vyoo.util.pluralOf
 
 /** The downloads as phones list them. */
 internal data class DownloadGroups(
@@ -17,7 +22,10 @@ internal data class DownloadedTitle(val downloads: List<DownloadEntity>) {
     val name: String get() = first.showName
     val isSeries: Boolean get() = downloads.any { it.isEpisode }
     val totalBytes: Long get() = downloads.sumOf { it.totalBytes }
-    fun countLabel(): String = downloads.size.let { if (it == 1) "1 episode" else "$it episodes" }
+    fun countLabel(): UiText = pluralOf(R.plurals.episode_count, downloads.size)
+
+    /** How many episodes there are and what they take up. */
+    fun detail(): UiText = countLabel().followedBy(formatBytes(totalBytes).asText(), ", ")
 
     val hasSeveralSeasons: Boolean get() = downloads.distinctBy { it.seasonNumber }.size > 1
 }
@@ -49,5 +57,7 @@ internal fun groupDownloads(downloads: List<DownloadEntity>): DownloadGroups {
 internal val DownloadEntity.isEpisode: Boolean get() = seasonNumber != null || episodeNumber != null || title != showName
 
 /** Whether it was watched or how much is left of it, and its size. */
-internal fun DownloadEntity.finishedDetail(): String =
-    listOfNotNull(watchedLabel(), formatBytes(totalBytes)).joinToString(", ")
+internal fun DownloadEntity.finishedDetail(): UiText {
+    val size = formatBytes(totalBytes).asText()
+    return watchedLabel()?.followedBy(size, ", ") ?: size
+}

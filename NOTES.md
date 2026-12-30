@@ -79,11 +79,18 @@ Data flows one way: `data/api` → repositories (`data/repo`, `data/downloads`) 
 - Every destructive action is confirmed (`ConfirmDialog`; `destructive = false` for the others); deleting the account needs the username typed.
 - No `·`-joined meta strings: use commas or separate lines.
 
+### Text and languages
+- In English (`res/values/strings.xml`) and Spanish (`res/values-es/strings.xml`); no text for the user is written in Kotlin. Counts are `plurals`. Adding a language also takes adding it to `localeFilters` in `app/build.gradle.kts`; the list in Android's settings is generated.
+- Composables use `stringResource`. What has no resources at hand (view models, models, errors, menu actions) gives a `UiText` (`util/UiText.kt`), read with `asString()` where it is shown, so it follows the language. Enums hold the `@StringRes` of their label.
+- `stringResource` arguments must be put into words first: a `UiText` or a resource id given as `%s` compiles, but shows as is. In `textOf`, a `UiText` argument is fine.
+- Failures the user is told about are a `UserException` or `KyooApiException`, and `Throwable.userMessage()` says them. Names of keys must not be those of Compose's own strings (`state_on`, `selected`...): lint tells.
+- What is saved with a download (its title, subtitle and errors) stays in the language it was saved in.
+
 ### Tests (`app/src/test/`)
 JVM unit tests, in the package of what they test. `TestSupport.kt` has `TestServer`, a rule with a real local server (OkHttp's MockWebServer), and an in-memory settings store. What needs Android runs on Robolectric (`@RunWith(RobolectricTestRunner::class)`), such as the DAOs, on a real SQLite.
 
 ### Baseline profile
-**Not recorded yet**: until it is, the APK only has the profiles its libraries bring. A baseline profile lists the code Android compiles ahead of time on install. It goes to `app/src/release/generated/baselineProfiles/`, to be checked in, so ordinary builds don't need a device. `:baselineprofile` records it by walking through the phone and TV interfaces against a fake server it runs itself (`FakeKyoo`). After changing screens much, with an Android 13+ device or a rooted emulator (`adb root`, Google APIs image without Magisk) connected:
+**Not recorded yet**: until it is, the APK only has the profiles its libraries bring. A baseline profile lists the code Android compiles ahead of time on install. It goes to `app/src/release/generated/baselineProfiles/`, to be checked in, so ordinary builds don't need a device. `:baselineprofile` records it by walking through the phone and TV interfaces against a fake server it runs itself (`FakeKyoo`). It looks for the texts in English, so the device has to be in it. After changing screens much, with an Android 13+ device or a rooted emulator (`adb root`, Google APIs image without Magisk) connected:
 ```bash
 ./gradlew :app:generateBaselineProfile
 ```

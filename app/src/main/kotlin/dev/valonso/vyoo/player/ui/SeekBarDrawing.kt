@@ -37,10 +37,10 @@ internal fun DrawScope.thumbCenter(fraction: Float, radius: Float) = Offset(
 )
 
 /** Makes a drawn seek bar one that accessibility services can read and move. */
-internal fun Modifier.seekBarSemantics(positionMs: () -> Long, durationMs: Long, onSeek: (Long) -> Unit): Modifier =
+internal fun Modifier.seekBarSemantics(label: String, positionMs: () -> Long, durationMs: Long, onSeek: (Long) -> Unit): Modifier =
     semantics {
         val position = positionMs()
-        contentDescription = "Seek bar"
+        contentDescription = label
         stateDescription = formatDurationSeconds(position / 1000L)
         progressBarRangeInfo = ProgressBarRangeInfo(timelineFraction(position, durationMs), 0f..1f)
         setProgress { fraction ->

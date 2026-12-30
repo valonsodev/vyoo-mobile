@@ -24,14 +24,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.valonso.vyoo.R
 import dev.valonso.vyoo.ui.settings.icon
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
 
 /** Undoes a grid's [horizontalPadding] for one item, so its backdrop reaches the sides of the screen. */
 private fun Modifier.fullBleedHorizontal(horizontalPadding: Dp): Modifier = layout { measurable, constraints ->
@@ -79,7 +80,7 @@ internal fun PageBackdrop(url: String?) {
 internal fun BoxScope.PageBackButton(onBack: () -> Unit, focusModifier: Modifier) {
     AdaptiveIconCircleButton(
         icon = R.drawable.ic_arrow_back,
-        contentDescription = "Back",
+        contentDescription = stringResource(R.string.back),
         onClick = onBack,
         modifier = focusModifier
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Start))

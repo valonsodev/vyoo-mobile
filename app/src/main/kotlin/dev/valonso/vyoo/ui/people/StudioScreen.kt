@@ -14,8 +14,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.ImageQuality
 import dev.valonso.vyoo.data.model.ShowKind
 import dev.valonso.vyoo.ui.LocalArtwork
@@ -30,6 +32,7 @@ import dev.valonso.vyoo.ui.components.showPosters
 import dev.valonso.vyoo.ui.components.tvFocusItem
 import dev.valonso.vyoo.ui.library.KindChip
 import dev.valonso.vyoo.ui.library.SortChip
+import dev.valonso.vyoo.util.asString
 
 /** A studio, and the titles it made. */
 @Composable
@@ -47,8 +50,8 @@ fun StudioScreen(
         content = state.studio,
         isLoading = state.isLoading,
         isOffline = state.isOffline,
-        error = state.errorMessage,
-        errorTitle = "Couldn't load studio",
+        error = state.errorMessage?.asString(),
+        errorTitle = stringResource(R.string.couldnt_load_studio),
         focusRegistry = focusRegistry,
         onRetry = viewModel::load,
         onBack = onBack,
@@ -62,7 +65,7 @@ fun StudioScreen(
                         shows.items.firstNotNullOfOrNull { artwork.backdrop(it, ImageQuality.HIGH) }
                     },
                     title = studio.name,
-                    subtitle = "Studio",
+                    subtitle = stringResource(R.string.studio),
                     onBack = onBack,
                     backModifier = Modifier.tvFocusItem(focusRegistry, "back"),
                 )
@@ -88,14 +91,17 @@ fun StudioScreen(
                 }
                 error != null -> fullWidthItem("error") {
                     StateMessagePanel(
-                        title = "Could not load studio titles",
-                        body = error,
-                        actionLabel = "Retry",
+                        title = stringResource(R.string.could_not_load_studio_titles),
+                        body = error.asString(),
+                        actionLabel = stringResource(R.string.retry),
                         onAction = viewModel::reloadShows,
                     )
                 }
                 else -> fullWidthItem("empty") {
-                    StateMessagePanel("No matching titles", "Nothing from ${studio.name} matches this filter.")
+                    StateMessagePanel(
+                        stringResource(R.string.no_matching_titles),
+                        stringResource(R.string.nothing_from_matches_this_filter, studio.name),
+                    )
                 }
             }
         }

@@ -36,14 +36,15 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Border
 import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.prefs.SubtitleStyleSettings
-import dev.valonso.vyoo.player.VyooPlayerController
 import dev.valonso.vyoo.player.PlayerUiState
+import dev.valonso.vyoo.player.VyooPlayerController
 import dev.valonso.vyoo.ui.components.AdaptiveActionButton
 import dev.valonso.vyoo.ui.components.TvRowSurface
 import dev.valonso.vyoo.ui.settings.SubtitleStyleControlsColumn
@@ -61,7 +62,7 @@ internal fun TvPlayerPanel(
     modifier: Modifier = Modifier,
 ) {
     val firstFocus = remember { FocusRequester() }
-    val options = panelOptions(panel, state, screen.player, subtitlesOffLabel = "Off")
+    val options = panelOptions(panel, state, screen.player, subtitlesOffLabel = stringResource(R.string.switch_off))
     // Again when the first option changes, as tracks may only be known once the panel is open.
     LaunchedEffect(panel, options.firstOrNull()?.key) {
         withFrameNanos { }
@@ -82,7 +83,7 @@ internal fun TvPlayerPanel(
                 .padding(vertical = 18.dp),
         ) {
             Text(
-                text = panel.title,
+                text = stringResource(panel.title),
                 style = MaterialTheme.typography.titleLarge,
                 color = VyooColors.TextOnMedia,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
@@ -155,7 +156,7 @@ private fun TvOptionList(
 @Composable
 private fun NoAudioTracks() {
     Text(
-        text = NO_AUDIO_TRACKS,
+        text = stringResource(R.string.no_alternate_audio_tracks_detected),
         style = MaterialTheme.typography.bodyMedium,
         color = VyooColors.TextMuted,
         modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
@@ -175,7 +176,7 @@ private fun LazyListScope.tvSubtitleControls(
     item(key = "sub_style") {
         Spacer(Modifier.height(10.dp))
         AdaptiveActionButton(
-            text = PlayerPanel.SUBTITLE_STYLE.title,
+            text = stringResource(PlayerPanel.SUBTITLE_STYLE.title),
             primary = false,
             onClick = onOpenStyle,
             modifier = Modifier
@@ -199,7 +200,7 @@ private fun SubtitleStylePanel(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            text = SUBTITLE_STYLE_SCOPE,
+            text = stringResource(R.string.doesnt_apply_to_ass),
             style = MaterialTheme.typography.bodySmall,
             color = VyooColors.TextMuted,
             modifier = Modifier.padding(horizontal = 16.dp),
@@ -212,7 +213,7 @@ private fun SubtitleStylePanel(
             requestInitialFocus = true,
         )
         AdaptiveActionButton(
-            text = "Reset defaults",
+            text = stringResource(R.string.reset_defaults),
             primary = false,
             onClick = onReset,
             modifier = Modifier
@@ -237,7 +238,7 @@ private fun TvOptionRow(label: String, selected: Boolean, onClick: () -> Unit, m
                 if (selected) {
                     Icon(
                         painterResource(R.drawable.ic_check),
-                        contentDescription = "Selected",
+                        contentDescription = stringResource(R.string.option_selected),
                         tint = VyooColors.AccentHover,
                         modifier = Modifier.size(18.dp),
                     )

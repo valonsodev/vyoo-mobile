@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,10 +24,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -41,16 +45,18 @@ import dev.valonso.vyoo.ui.components.CardGrid
 import dev.valonso.vyoo.ui.components.SectionHeader
 import dev.valonso.vyoo.ui.components.TvFocusRegistry
 import dev.valonso.vyoo.ui.components.fullWidthItem
+import dev.valonso.vyoo.ui.components.rememberShimmer
 import dev.valonso.vyoo.ui.components.tvFocusItem
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.asString
 import dev.valonso.vyoo.util.genreLabel
 
-/** What there is before anything is searched for: the last searches, and genres to browse. */
+/** What there is before anything is searched for: the last searches, and genres to browse, null while they load. */
 @Composable
 internal fun SearchLanding(
     recentSearches: List<String>,
-    genres: List<GenreTile>,
+    genres: List<GenreTile>?,
     onSearch: (String) -> Unit,
     onForget: (String) -> Unit,
     onForgetAll: () -> Unit,
@@ -63,6 +69,7 @@ internal fun SearchLanding(
     val keyboard = LocalSoftwareKeyboardController.current
     // Looking further down is browsing, not typing.
     LaunchedEffect(gridState.isScrollInProgress) { if (gridState.isScrollInProgress) keyboard?.hide() }
+    val shimmer = if (genres == null) rememberShimmer() else null
     CardGrid(
         state = gridState,
         minCell = if (isTv) 158.dp else 150.dp,
@@ -71,7 +78,7 @@ internal fun SearchLanding(
         if (isTv && recentSearches.isNotEmpty()) {
             fullWidthItem("recent") { RecentSearchChips(recentSearches, onSearch, onForgetAll, focusRegistry) }
         } else if (recentSearches.isNotEmpty()) {
-            fullWidthItem("recent_header") { SectionHeader("Recent", actionLabel = "Clear", onAction = onForgetAll) }
+            fullWidthItem("recent_header") { SectionHeader(stringResource(R.string.recent), actionLabel = stringResource(R.string.clear), onAction = onForgetAll) }
             // One item, for the rows not to be as far apart as the tiles.
             fullWidthItem("recent") {
                 Column {
@@ -79,8 +86,13 @@ internal fun SearchLanding(
                 }
             }
         }
-        if (genres.isNotEmpty()) {
-            fullWidthItem("genres_header") { SectionHeader("Browse by genre") }
+        if (shimmer != null) {
+            fullWidthItem("genres_header") { SectionHeader(stringResource(R.string.browse_by_genre)) }
+            items(GENRE_PLACEHOLDERS) {
+                Box(Modifier.fillMaxWidth().height(GENRE_CARD_HEIGHT).clip(RoundedCornerShape(3.dp)).drawBehind(shimmer))
+            }
+        } else if (!genres.isNullOrEmpty()) {
+            fullWidthItem("genres_header") { SectionHeader(stringResource(R.string.browse_by_genre)) }
             items(genres, key = { it.genre }) { tile ->
                 GenreCard(
                     tile = tile,
@@ -91,6 +103,9 @@ internal fun SearchLanding(
         }
     }
 }
+
+private val GENRE_CARD_HEIGHT = 92.dp
+private const val GENRE_PLACEHOLDERS = 12
 
 internal fun genreFocusKey(genre: String): String = "search_genre:$genre"
 
@@ -103,7 +118,7 @@ private fun RecentSearchChips(
     focusRegistry: TvFocusRegistry?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader("Recent")
+        SectionHeader(stringResource(R.string.recent))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(searches, key = { it }) { search ->
                 AdaptiveChip(
@@ -114,7 +129,7 @@ private fun RecentSearchChips(
                 )
             }
             item("clear") {
-                AdaptiveChip("Clear", selected = false, trailingIcon = R.drawable.ic_close, onClick = {
+                AdaptiveChip(stringResource(R.string.clear), selected = false, trailingIcon = R.drawable.ic_close, onClick = {
                     // The chips are about to go: leave the focus next to where they were.
                     focusRegistry?.focus(FILTERS_KEY)
                     onForgetAll()
@@ -144,7 +159,7 @@ private fun RecentSearch(query: String, onClick: () -> Unit, onForget: () -> Uni
         IconButton(onForget) {
             Icon(
                 painterResource(R.drawable.ic_close),
-                contentDescription = "Forget $query",
+                contentDescription = stringResource(R.string.forget_search, query),
                 tint = muted,
                 modifier = Modifier.size(18.dp),
             )
@@ -155,7 +170,7 @@ private fun RecentSearch(query: String, onClick: () -> Unit, onForget: () -> Uni
 @Composable
 private fun GenreCard(tile: GenreTile, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val label = genreLabel(tile.genre)
-    AdaptiveFocusCard(onClick = onClick, focusedScale = 1.04f, modifier = modifier.fillMaxWidth().height(92.dp)) {
+    AdaptiveFocusCard(onClick = onClick, focusedScale = 1.04f, modifier = modifier.fillMaxWidth().height(GENRE_CARD_HEIGHT)) {
         Box(Modifier.fillMaxSize()) {
             // Without artwork, the name below is enough.
             LocalArtwork.current.backdrop(tile.show, ImageQuality.LOW)?.let {
@@ -167,7 +182,7 @@ private fun GenreCard(tile: GenreTile, onClick: () -> Unit, modifier: Modifier =
                     .background(Brush.verticalGradient(listOf(Color.Transparent, VyooColors.Background.copy(alpha = 0.9f)))),
             )
             Text(
-                text = label,
+                text = label.asString(),
                 style = MaterialTheme.typography.titleMedium,
                 color = VyooColors.TextOnMedia,
                 modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 12.dp, vertical = 10.dp),

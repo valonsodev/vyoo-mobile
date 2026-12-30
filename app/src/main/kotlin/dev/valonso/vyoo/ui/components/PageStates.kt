@@ -112,9 +112,9 @@ fun StateMessagePanel(
     }
 }
 
-/** Shimmering stand-ins for the posters of a [CardGrid] being loaded. */
+/** Draws the moving light of whatever stands in for something being loaded. */
 @Composable
-fun PosterGridSkeleton(bottomPadding: Dp = 16.dp) {
+internal fun rememberShimmer(): DrawScope.() -> Unit {
     val transition = rememberInfiniteTransition(label = "posterSkeletonShimmer")
     val phase = transition.animateFloat(
         initialValue = -400f,
@@ -125,7 +125,7 @@ fun PosterGridSkeleton(bottomPadding: Dp = 16.dp) {
     val base = MaterialTheme.colorScheme.surfaceVariant
     val highlight = MaterialTheme.colorScheme.surfaceContainerHigh
     // The phase is only read while drawing, so the shimmer runs without recomposing the grid.
-    val shimmer: DrawScope.() -> Unit = {
+    return {
         drawRect(
             Brush.linearGradient(
                 colors = listOf(base, highlight, base),
@@ -134,8 +134,15 @@ fun PosterGridSkeleton(bottomPadding: Dp = 16.dp) {
             ),
         )
     }
+}
+
+/** Shimmering stand-ins for the posters of a [CardGrid] being loaded, below its [heading] if it has one. */
+@Composable
+fun PosterGridSkeleton(topPadding: Dp = 8.dp, bottomPadding: Dp = 16.dp, heading: String? = null) {
+    val shimmer = rememberShimmer()
     val count = if (LocalIsTv.current) 18 else 12
-    CardGrid(bottomPadding = bottomPadding, userScrollEnabled = false) {
+    CardGrid(topPadding = topPadding, bottomPadding = bottomPadding, userScrollEnabled = false) {
+        if (heading != null) fullWidthItem("heading") { SectionHeader(heading) }
         items(count) { index ->
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Box(Modifier.fillMaxWidth().aspectRatio(POSTER_RATIO).drawBehind(shimmer))

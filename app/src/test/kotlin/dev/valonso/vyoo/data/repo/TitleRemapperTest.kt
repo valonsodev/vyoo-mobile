@@ -7,13 +7,18 @@ import dev.valonso.vyoo.data.api.CatalogApi
 import dev.valonso.vyoo.data.model.MetadataMatch
 import dev.valonso.vyoo.data.model.MetadataProviderId
 import dev.valonso.vyoo.data.model.ShowKind
+import dev.valonso.vyoo.english
 import dev.valonso.vyoo.show
+import dev.valonso.vyoo.util.UserException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class TitleRemapperTest {
     @get:Rule
     val server = TestServer()
@@ -93,7 +98,7 @@ class TitleRemapperTest {
     fun keepsTheOldTitleWhenTheNewOneCannotBeAdded() = runTest {
         scans = ArrayDeque(listOf("""[{"id":"7","status":"failed","error":{"title":"E","message":"No provider has it."}}]"""))
         val error = runCatching { remapper().plan(wrong, match) }.exceptionOrNull()
-        assertEquals("Kyoo couldn't add Right. No provider has it.", error?.message)
+        assertEquals("Kyoo couldn't add Right. No provider has it.", (error as UserException).text.english)
         assertEquals(1, writes.size)
     }
 
@@ -120,7 +125,7 @@ class TitleRemapperTest {
     fun refusesTheTitleItAlreadyIs() = runTest {
         library = listOf(title("wrong", "42"))
         val error = runCatching { remapper().plan(wrong, match) }.exceptionOrNull()
-        assertEquals("wrong is already matched to this title.", error?.message)
+        assertEquals("wrong is already matched to this title.", (error as UserException).text.english)
         assertTrue(writes.isEmpty())
     }
 }

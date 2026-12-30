@@ -29,19 +29,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
-import dev.valonso.vyoo.player.VyooPlayerController
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.player.PlayerEpisode
 import dev.valonso.vyoo.player.PlayerEpisodes
+import dev.valonso.vyoo.player.VyooPlayerController
 import dev.valonso.vyoo.ui.components.AdaptiveActionButton
 import dev.valonso.vyoo.ui.components.AdaptiveChip
 import dev.valonso.vyoo.ui.components.HairlineProgressBar
 import dev.valonso.vyoo.ui.components.WIDE_RATIO
 import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.asString
 
 /** Plays another episode of the series, on phones. */
 @Composable
@@ -74,7 +77,7 @@ internal fun EpisodesPanel(
     }
     Column {
         Text(
-            text = PlayerPanel.EPISODES.title,
+            text = stringResource(PlayerPanel.EPISODES.title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = VyooColors.TextOnMedia,
@@ -92,7 +95,7 @@ internal fun EpisodesPanel(
             ) {
                 items(state.seasons, key = { it.seasonNumber }) { season ->
                     AdaptiveChip(
-                        label = season.displayName(),
+                        label = season.displayName().asString(),
                         selected = season.seasonNumber == state.seasonNumber,
                         onClick = { onSelectSeason(season.seasonNumber) },
                     )
@@ -108,11 +111,11 @@ internal fun EpisodesPanel(
             }
             else -> Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = state.error ?: "No episodes to play here.",
+                    text = state.error?.asString() ?: stringResource(R.string.no_episodes_to_play_here),
                     style = MaterialTheme.typography.bodyMedium,
                     color = VyooColors.TextMuted,
                 )
-                if (state.error != null) AdaptiveActionButton("Retry", onRetry, primary = false)
+                if (state.error != null) AdaptiveActionButton(stringResource(R.string.retry), onRetry, primary = false)
             }
         }
     }
@@ -137,13 +140,13 @@ internal fun PlayerEpisodeContent(episode: PlayerEpisode, modifier: Modifier = M
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = episode.title,
+                text = episode.title.asString(),
                 style = MaterialTheme.typography.titleSmall,
                 color = VyooColors.TextOnMedia,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            (if (episode.isCurrent) "Now playing" else episode.detail)?.let {
+            (if (episode.isCurrent) stringResource(R.string.now_playing) else episode.detail?.asString())?.let {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,

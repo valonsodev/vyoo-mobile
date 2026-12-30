@@ -2,6 +2,7 @@ package dev.valonso.vyoo.ui.people
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.CatalogApi
 import dev.valonso.vyoo.data.model.LibraryKindFilter
 import dev.valonso.vyoo.data.model.LibrarySort
@@ -10,6 +11,7 @@ import dev.valonso.vyoo.data.model.Studio
 import dev.valonso.vyoo.data.repo.ContentSources
 import dev.valonso.vyoo.ui.PagedList
 import dev.valonso.vyoo.ui.Pager
+import dev.valonso.vyoo.util.UiText
 import dev.valonso.vyoo.util.runSuspendCatching
 import dev.valonso.vyoo.util.userMessage
 import dev.zacsweers.metro.Assisted
@@ -25,7 +27,7 @@ import kotlinx.coroutines.launch
 data class StudioUiState(
     val isLoading: Boolean = true,
     val isOffline: Boolean = false,
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
     val studio: Studio? = null,
     val sort: LibrarySort = LibrarySort.RECENTLY_ADDED,
     val kindFilter: LibraryKindFilter = LibraryKindFilter.ALL,
@@ -40,7 +42,7 @@ class StudioViewModel(
     private val _state = MutableStateFlow(StudioUiState())
     val state: StateFlow<StudioUiState> = _state.asStateFlow()
 
-    private val pager = Pager(viewModelScope, Show::id, "Could not load titles.") { next ->
+    private val pager = Pager(viewModelScope, Show::id, R.string.could_not_load_titles) { next ->
         catalog.studioShows(slug, _state.value.sort, _state.value.kindFilter, next)
     }
     val shows: PagedList<Show> = pager
@@ -64,7 +66,7 @@ class StudioViewModel(
             runSuspendCatching { catalog.studio(slug) }
                 .onSuccess { studio -> _state.update { it.copy(isLoading = false, studio = studio) } }
                 .onFailure { e ->
-                    _state.update { it.copy(isLoading = false, errorMessage = e.userMessage("Could not load studio.")) }
+                    _state.update { it.copy(isLoading = false, errorMessage = e.userMessage(R.string.could_not_load_studio)) }
                 }
         }
     }

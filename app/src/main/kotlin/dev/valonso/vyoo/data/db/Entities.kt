@@ -5,6 +5,7 @@ import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.ServerSession
 import dev.valonso.vyoo.data.api.parseCustomHeaders
 import dev.valonso.vyoo.data.model.ChapterInfo
@@ -13,8 +14,11 @@ import dev.valonso.vyoo.data.model.HistoryItem
 import dev.valonso.vyoo.data.model.isWatched
 import dev.valonso.vyoo.data.model.minutesLeft
 import dev.valonso.vyoo.data.prefs.DownloadQuality
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asText
 import dev.valonso.vyoo.util.formatRuntimeMinutes
 import dev.valonso.vyoo.util.formatTimeLeft
+import dev.valonso.vyoo.util.textOf
 import java.time.Instant
 
 @Entity(tableName = "servers")
@@ -99,17 +103,17 @@ data class DownloadEntity(
         get() = if (lastPercent >= 95 || lastPositionSec <= 5L) 0L else lastPositionSec * 1000L
 
     /** The title of an episode among the others of its series. */
-    fun episodeTitle(withSeason: Boolean): String = when {
-        episodeNumber == null -> title
-        withSeason && seasonNumber != null -> "S$seasonNumber E$episodeNumber, $title"
-        else -> "$episodeNumber. $title"
+    fun episodeTitle(withSeason: Boolean): UiText = when {
+        episodeNumber == null -> title.asText()
+        withSeason && seasonNumber != null -> textOf(R.string.season_episode_title, seasonNumber, episodeNumber, title)
+        else -> "$episodeNumber. $title".asText()
     }
 
     /** Whether it was watched or how much is left of it or, before that, how long it is. */
-    fun watchedLabel(): String? {
+    fun watchedLabel(): UiText? {
         val percent = lastPercent.toDouble()
         val minutes = durationSec / 60
-        return if (isWatched(percent)) "Watched" else formatTimeLeft(minutesLeft(minutes, percent)) ?: formatRuntimeMinutes(minutes)
+        return if (isWatched(percent)) textOf(R.string.watched) else formatTimeLeft(minutesLeft(minutes, percent)) ?: formatRuntimeMinutes(minutes)
     }
 
     val progressFraction: Float

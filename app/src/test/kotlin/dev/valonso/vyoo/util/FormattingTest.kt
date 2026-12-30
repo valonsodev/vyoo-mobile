@@ -1,5 +1,6 @@
 package dev.valonso.vyoo.util
 
+import dev.valonso.vyoo.english
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -15,8 +16,8 @@ class FormattingTest {
         assertEquals("0:00", formatDurationSeconds(0))
         assertEquals("4:05", formatDurationSeconds(245))
         assertEquals("1:02:03", formatDurationSeconds(3723))
-        assertEquals("1h 45m", formatRuntimeMinutes(105.0))
-        assertEquals("24m", formatRuntimeMinutes(24.0))
+        assertEquals("1h 45m", formatRuntimeMinutes(105.0).english)
+        assertEquals("24m", formatRuntimeMinutes(24.0).english)
         assertNull(formatRuntimeMinutes(null))
         assertEquals("1.0 GB", formatBytes(1024L * 1024L * 1024L))
     }

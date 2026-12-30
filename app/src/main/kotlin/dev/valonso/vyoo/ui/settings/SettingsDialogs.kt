@@ -1,11 +1,14 @@
 package dev.valonso.vyoo.ui.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.db.ServerEntity
 import dev.valonso.vyoo.ui.components.AdaptiveSelectionSheet
 import dev.valonso.vyoo.ui.components.ConfirmDialog
 import dev.valonso.vyoo.ui.components.SelectionOption
 import dev.valonso.vyoo.util.formatBytes
+import dev.valonso.vyoo.util.textOf
 
 /** A sheet or dialog over the settings. Those about the account are [AccountDialog]s. */
 internal sealed interface SettingsDialog {
@@ -71,10 +74,9 @@ internal fun SettingsDialogHost(
             onDismiss = onClose,
         )
         SettingsDialog.ClearCache -> ConfirmDialog(
-            title = "Clear the cache?",
-            description = "This deletes ${formatBytes(state.storage.cacheBytes)} of saved artwork and subtitle " +
-                "fonts. They download again when needed.",
-            action = "Clear cache",
+            title = stringResource(R.string.clear_the_cache),
+            description = stringResource(R.string.clear_cache_description, formatBytes(state.storage.cacheBytes)),
+            action = stringResource(R.string.clear_cache),
             onConfirm = {
                 onClose()
                 viewModel.clearCache()
@@ -82,10 +84,9 @@ internal fun SettingsDialogHost(
             onDismiss = onClose,
         )
         SettingsDialog.DeleteDownloads -> ConfirmDialog(
-            title = "Delete all downloads?",
-            description = "This removes ${formatBytes(state.storage.downloadsBytes)} of offline videos " +
-                "from this device.",
-            action = "Delete",
+            title = stringResource(R.string.delete_all_downloads_question),
+            description = stringResource(R.string.delete_all_downloads_description, formatBytes(state.storage.downloadsBytes)),
+            action = stringResource(R.string.delete),
             onConfirm = {
                 onClose()
                 viewModel.deleteAllDownloads()
@@ -106,8 +107,8 @@ private fun ServerMenuSheet(server: ServerEntity, onSwitch: () -> Unit, onRemove
     AdaptiveSelectionSheet(
         title = server.name,
         options = buildList {
-            if (!server.isActive) add(SelectionOption("Switch to ${server.name}", selected = false, onSwitch))
-            add(SelectionOption("Remove server", selected = false, onRemove))
+            if (!server.isActive) add(SelectionOption(textOf(R.string.switch_to, server.name), selected = false, onSwitch))
+            add(SelectionOption(textOf(R.string.remove_server), selected = false, onRemove))
         },
         onDismiss = onDismiss,
     )
@@ -117,13 +118,13 @@ private fun ServerMenuSheet(server: ServerEntity, onSwitch: () -> Unit, onRemove
 private fun RemoveServerDialog(server: ServerEntity, isLast: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val account = server.accountLabel ?: server.baseUrl
     ConfirmDialog(
-        title = "Remove ${server.name}?",
+        title = stringResource(R.string.remove_question, server.name),
         description = if (isLast) {
-            "This signs out of $account and returns you to server setup."
+            stringResource(R.string.remove_only_server_description, account)
         } else {
-            "This signs out of $account and removes ${server.name} from this device."
+            stringResource(R.string.remove_server_description, account, server.name)
         },
-        action = "Remove",
+        action = stringResource(R.string.remove),
         onConfirm = onConfirm,
         onDismiss = onDismiss,
     )

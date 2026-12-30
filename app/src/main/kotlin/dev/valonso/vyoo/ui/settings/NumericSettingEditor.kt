@@ -31,6 +31,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -39,8 +40,11 @@ import dev.valonso.vyoo.ui.components.AdaptiveChip
 import dev.valonso.vyoo.ui.components.TvAccentButton
 import dev.valonso.vyoo.ui.components.TvSideSheet
 import dev.valonso.vyoo.ui.components.TvStepDial
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asString
+import dev.valonso.vyoo.util.textOf
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.pow
@@ -54,7 +58,7 @@ internal data class NumberSpec(
     val coarseStep: Double,
     val decimals: Int,
     val presets: List<Double>,
-    val format: (Double) -> String,
+    val format: (Double) -> UiText,
 ) {
     /** The allowed value nearest to [value]. */
     fun snap(value: Double): Double {
@@ -122,7 +126,7 @@ private fun TvNumberEditor(
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             TvStepDial(
-                value = spec.format(current),
+                value = spec.format(current).asString(),
                 stepLabel = spec.toInput(spec.fineStep),
                 canDecrease = current > spec.range.start + EPSILON,
                 canIncrease = current < spec.range.endInclusive - EPSILON,
@@ -168,7 +172,7 @@ private fun PhoneNumberEditor(
     // What the buttons step from while the text isn't a number.
     var lastValue by remember { mutableDoubleStateOf(initialValue) }
     var text by remember { mutableStateOf(spec.toInput(initialValue)) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<UiText?>(null) }
     val current = spec.parse(text) ?: lastValue
 
     fun show(value: Double) {
@@ -180,7 +184,11 @@ private fun PhoneNumberEditor(
     fun save() {
         val typed = spec.parse(text)
         if (typed == null || typed !in spec.range) {
-            error = "Enter a value between ${spec.format(spec.range.start)} and ${spec.format(spec.range.endInclusive)}"
+            error = textOf(
+                R.string.enter_a_value_between_and,
+                spec.format(spec.range.start),
+                spec.format(spec.range.endInclusive),
+            )
             return
         }
         onApply(spec.snap(typed))
@@ -199,7 +207,7 @@ private fun PhoneNumberEditor(
                 ) {
                     SettingsIconButton(
                         icon = R.drawable.ic_remove,
-                        contentDescription = "Decrease",
+                        contentDescription = stringResource(R.string.decrease),
                         onClick = { show(spec.snap(current - spec.fineStep)) },
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     )
@@ -221,14 +229,14 @@ private fun PhoneNumberEditor(
                     )
                     SettingsIconButton(
                         icon = R.drawable.ic_add,
-                        contentDescription = "Increase",
+                        contentDescription = stringResource(R.string.increase),
                         onClick = { show(spec.snap(current + spec.fineStep)) },
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 error?.let {
                     Text(
-                        text = it,
+                        text = it.asString(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -236,8 +244,8 @@ private fun PhoneNumberEditor(
                 NumberPresets(spec, current, onPick = ::show)
             }
         },
-        confirmButton = { TextButton(onClick = ::save) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = ::save) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -249,7 +257,7 @@ private fun NumberPresets(spec: NumberSpec, current: Double, onPick: (Double) ->
     ) {
         spec.presets.forEach { preset ->
             AdaptiveChip(
-                label = spec.format(preset),
+                label = spec.format(preset).asString(),
                 selected = abs(current - preset) < 1e-4,
                 onClick = { onPick(preset) },
             )

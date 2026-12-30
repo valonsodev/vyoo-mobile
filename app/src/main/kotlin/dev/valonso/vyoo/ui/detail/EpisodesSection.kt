@@ -30,6 +30,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.valonso.vyoo.R
@@ -38,6 +39,7 @@ import dev.valonso.vyoo.ui.components.AdaptiveChip
 import dev.valonso.vyoo.ui.components.StateMessagePanel
 import dev.valonso.vyoo.ui.components.rememberHapticAction
 import dev.valonso.vyoo.ui.components.tvFocusItem
+import dev.valonso.vyoo.util.asString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -64,9 +66,9 @@ internal fun LazyListScope.episodes(
         }
         error != null -> item(key = "entries_error") {
             StateMessagePanel(
-                title = "Could not load episodes",
-                body = error,
-                actionLabel = "Retry",
+                title = stringResource(R.string.could_not_load_episodes),
+                body = error.asString(),
+                actionLabel = stringResource(R.string.retry),
                 onAction = {
                     // The button is about to go: leave TV focus next to where the episodes will be.
                     layout.focusRegistry.focus(if (state.seasons.isEmpty()) FOCUS_PLAY else FOCUS_SEASON)
@@ -135,7 +137,7 @@ private fun SeasonHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = "Episodes",
+            text = stringResource(R.string.episodes),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
         )
@@ -143,7 +145,7 @@ private fun SeasonHeader(
         if (season != null) {
             val hasOthers = state.seasons.size > 1
             AdaptiveChip(
-                label = season.displayName(show.name),
+                label = season.displayName(show.name).asString(),
                 selected = false,
                 trailingIcon = if (hasOthers) R.drawable.ic_keyboard_arrow_down else null,
                 onClick = { if (hasOthers) onOpenSeasons() },

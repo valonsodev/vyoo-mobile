@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.valonso.vyoo.R
@@ -31,7 +32,7 @@ import dev.valonso.vyoo.ui.theme.LocalIsTv
 
 /** Who this server is signed in as, or null when it doesn't say. */
 internal val ServerEntity.accountLabel: String?
-    get() = if (isGuest) "Guest" else username?.takeIf { it.isNotBlank() }
+    @Composable get() = if (isGuest) stringResource(R.string.guest) else username?.takeIf { it.isNotBlank() }
 
 @Composable
 internal fun ServersSettings(
@@ -106,13 +107,13 @@ private fun ServerRow(server: ServerEntity, onSelect: () -> Unit, onOpenMenu: ()
                 )
             }
             if (server.isActive) {
-                Text(text = "Active", style = MaterialTheme.typography.labelMedium, color = colors.primary)
+                Text(text = stringResource(R.string.active), style = MaterialTheme.typography.labelMedium, color = colors.primary)
             }
             if (!isTv) {
                 IconButton(onClick = onOpenMenu, modifier = Modifier.size(38.dp)) {
                     Icon(
                         painterResource(R.drawable.ic_more_vert),
-                        contentDescription = "Server options",
+                        contentDescription = stringResource(R.string.server_options),
                         tint = colors.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
@@ -139,7 +140,7 @@ private fun AddServerRow(onClick: () -> Unit) {
                 modifier = Modifier.size(20.dp),
             )
             Text(
-                text = "Add server",
+                text = stringResource(R.string.add_server),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
             )

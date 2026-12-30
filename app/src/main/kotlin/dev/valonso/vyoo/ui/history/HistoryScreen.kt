@@ -15,8 +15,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.ImageQuality
 import dev.valonso.vyoo.data.model.ShowKind
 import dev.valonso.vyoo.di.graphViewModel
@@ -38,6 +40,7 @@ import dev.valonso.vyoo.ui.components.tvFocusItem
 import dev.valonso.vyoo.ui.navigation.PlayVideo
 import dev.valonso.vyoo.ui.navigation.playOrOpen
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.asString
 
 private const val FIRST_FOCUS_KEY = "hist_first"
 
@@ -70,14 +73,24 @@ fun HistoryScreen(
         val error = entries.error
         when {
             state.isOffline ->
-                FocusableMessage("History is offline", "Turn off offline mode to browse your server.", focusRegistry, FIRST_FOCUS_KEY)
+                FocusableMessage(
+                    stringResource(R.string.history_is_offline),
+                    stringResource(R.string.turn_off_offline_mode_to_browse_your),
+                    focusRegistry,
+                    FIRST_FOCUS_KEY,
+                )
             !state.isSignedIn ->
-                FocusableMessage("No history for guests", "Sign in to an account to keep one.", focusRegistry, FIRST_FOCUS_KEY)
+                FocusableMessage(
+                    stringResource(R.string.no_history_for_guests),
+                    stringResource(R.string.sign_in_to_an_account_to_keep),
+                    focusRegistry,
+                    FIRST_FOCUS_KEY,
+                )
             entries.isInitialLoading -> CenteredSpinner()
             entries.items.isEmpty() && error != null -> CenteredMessage(
-                title = "Couldn't load watch history",
-                body = error,
-                actionLabel = "Try again",
+                title = stringResource(R.string.couldnt_load_watch_history),
+                body = error.asString(),
+                actionLabel = stringResource(R.string.try_again),
                 onAction = viewModel::reload,
                 actionModifier = Modifier.tvFocusItem(focusRegistry, FIRST_FOCUS_KEY),
                 requestActionFocus = allowFocusRestore,
@@ -98,16 +111,16 @@ fun HistoryScreen(
                     fullWidthItem("history_header") {
                         ArtworkPageHeader(
                             backdropUrl = entries.items.firstOrNull()?.let { artwork.thumbnail(it, ImageQuality.HIGH) },
-                            title = "Watch history",
-                            subtitle = if (entries.items.isEmpty()) "Nothing watched yet" else "Recently watched",
+                            title = stringResource(R.string.watch_history),
+                            subtitle = stringResource(if (entries.items.isEmpty()) R.string.nothing_watched_yet else R.string.recently_watched),
                             onBack = onBack,
                         )
                     }
                     if (entries.items.isEmpty()) {
                         fullWidthItem("history_empty") {
                             StateMessagePanel(
-                                title = "No watch history yet",
-                                body = "Titles you watch will appear here.",
+                                title = stringResource(R.string.no_watch_history_yet),
+                                body = stringResource(R.string.titles_you_watch_will_appear_here),
                                 modifier = Modifier
                                     .tvFocusItem(focusRegistry, FIRST_FOCUS_KEY)
                                     .then(if (isTv) Modifier.focusable() else Modifier),

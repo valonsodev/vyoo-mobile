@@ -2,6 +2,7 @@ package dev.valonso.vyoo.ui.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.CatalogApi
 import dev.valonso.vyoo.data.model.Show
 import dev.valonso.vyoo.data.model.WatchStatusValue
@@ -33,7 +34,7 @@ class WatchlistViewModel(
     private val _state = MutableStateFlow(WatchlistUiState())
     val state: StateFlow<WatchlistUiState> = _state.asStateFlow()
 
-    private val pager = Pager(viewModelScope, Show::id, "Could not load your watchlist.") { next ->
+    private val pager = Pager(viewModelScope, Show::id, R.string.could_not_load_your_watchlist) { next ->
         catalog.watchlist(_state.value.selectedStatus, next)
     }
     val shows: PagedList<Show> = pager

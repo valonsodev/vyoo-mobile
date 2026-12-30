@@ -54,9 +54,6 @@ suspend fun <T, R> Iterable<T>.mapConcurrently(parallelism: Int, transform: susp
         map { async { gate.withPermit { transform(it) } } }.awaitAll()
     }
 
-/** What to tell the user about a failure: its own message or, without one, [fallback]. */
-fun Throwable.userMessage(fallback: String): String = message?.takeIf { it.isNotBlank() } ?: fallback
-
 /**
  * Process-lifetime scope for work that must outlive the screen that started it, such as saving
  * playback progress while the player is being torn down. Failures are logged, never fatal.

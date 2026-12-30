@@ -1,6 +1,12 @@
 package dev.valonso.vyoo.data.model
 
+import androidx.annotation.StringRes
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.util.LanguageMatcher
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asText
+import dev.valonso.vyoo.util.joinText
+import dev.valonso.vyoo.util.textOf
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -50,19 +56,19 @@ data class SubtitleTrackInfo(
 ) {
     val isAssOrSsa: Boolean get() = isAssOrSsa(extension) || isAssOrSsa(codec)
 
-    fun displayLabel(): String {
+    fun displayLabel(): UiText {
         val parts = buildList {
-            if (!title.isNullOrBlank()) add(title)
+            if (!title.isNullOrBlank()) add(title.asText())
             val langName = language?.let { LanguageMatcher.displayName(it) }
             if (langName != null && (title == null || !title.contains(langName, ignoreCase = true))) {
-                add(langName)
+                add(langName.asText())
             }
-            if (isForced) add("Forced")
-            if (isHearingImpaired) add("SDH")
+            if (isForced) add(textOf(R.string.forced))
+            if (isHearingImpaired) add(textOf(R.string.sdh))
             val fmt = (extension ?: codec)?.uppercase()?.takeIf { it.isNotBlank() }
-            if (fmt != null) add(fmt)
+            if (fmt != null) add(fmt.asText())
         }
-        return if (parts.isEmpty()) "Subtitle ${index ?: ""}".trim() else parts.joinToString(", ")
+        return parts.joinText(", ") ?: index?.let { textOf(R.string.subtitle_number, it) } ?: textOf(R.string.subtitle_unnamed)
     }
 }
 
@@ -70,12 +76,12 @@ data class SubtitleTrackInfo(
 fun isAssOrSsa(format: String?): Boolean = format.equals("ass", ignoreCase = true) || format.equals("ssa", ignoreCase = true)
 
 @Serializable
-enum class ChapterKind(val label: String) {
-    @SerialName("content") CONTENT("Content"),
-    @SerialName("recap") RECAP("Recap"),
-    @SerialName("intro") INTRO("Intro"),
-    @SerialName("credits") CREDITS("Credits"),
-    @SerialName("preview") PREVIEW("Preview"),
+enum class ChapterKind(@param:StringRes val label: Int) {
+    @SerialName("content") CONTENT(R.string.content),
+    @SerialName("recap") RECAP(R.string.recap),
+    @SerialName("intro") INTRO(R.string.intro),
+    @SerialName("credits") CREDITS(R.string.credits),
+    @SerialName("preview") PREVIEW(R.string.preview),
 }
 
 @Serializable
@@ -93,7 +99,7 @@ data class ChapterInfo(
     /** The end belongs to the next chapter. */
     operator fun contains(positionMs: Long): Boolean = positionMs in startMs until endMs
 
-    fun displayName(): String = name.ifBlank { kind.label }
+    fun displayName(): UiText = if (name.isBlank()) textOf(kind.label) else name.asText()
 }
 
 @Serializable

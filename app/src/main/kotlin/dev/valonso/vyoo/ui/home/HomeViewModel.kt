@@ -2,6 +2,7 @@ package dev.valonso.vyoo.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.CatalogApi
 import dev.valonso.vyoo.data.db.DownloadEntity
 import dev.valonso.vyoo.data.downloads.DownloadRepository
@@ -19,7 +20,9 @@ import dev.valonso.vyoo.data.repo.ContentSources
 import dev.valonso.vyoo.ui.PROGRESS_QUEUED_NOTICE
 import dev.valonso.vyoo.ui.UserMessages
 import dev.valonso.vyoo.ui.launchReporting
+import dev.valonso.vyoo.util.UiText
 import dev.valonso.vyoo.util.runSuspendCatching
+import dev.valonso.vyoo.util.textOf
 import dev.valonso.vyoo.util.userMessage
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Job
@@ -70,7 +73,7 @@ internal fun groupLatestEntries(news: List<Entry>, nextUp: List<Entry>): List<La
 data class HomeUiState(
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
     val isOffline: Boolean = false,
     val featured: Show? = null,
     /** What there is to watch next of [featured], when that is why it is featured. */
@@ -105,7 +108,7 @@ class HomeViewModel(
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
 
     private val notices = UserMessages()
-    val messages: Flow<String> = notices.flow
+    val messages: Flow<UiText> = notices.flow
 
     private var loadJob: Job? = null
     private var loadedSource: ContentSource? = null
@@ -157,7 +160,7 @@ class HomeViewModel(
                     _state.update { it.with(fetched).copy(isLoading = false, isRefreshing = false) }
                 }
                 .onFailure { e ->
-                    val message = e.userMessage("Could not load your Kyoo library.")
+                    val message = e.userMessage(R.string.could_not_load_your_kyoo_library)
                     // The error is only on the page when there are no shelves on it.
                     if (_state.value.isRefreshing) notices.show(message)
                     _state.update { it.copy(isLoading = false, isRefreshing = false, errorMessage = message) }
@@ -170,7 +173,7 @@ class HomeViewModel(
     fun markWatched(entry: Entry) {
         viewModelScope.launchReporting(notices) {
             // Once accepted, the page refreshes by itself.
-            notices.show(if (progress.mark(entry, watched = true)) "Marked as watched" else PROGRESS_QUEUED_NOTICE)
+            notices.show(if (progress.mark(entry, watched = true)) textOf(R.string.marked_as_watched) else PROGRESS_QUEUED_NOTICE)
         }
     }
 
@@ -183,7 +186,7 @@ class HomeViewModel(
             } else {
                 downloads.enqueueEntry(show, entry, quality)
             }
-            notices.show("Download queued")
+            notices.show(textOf(R.string.download_queued))
         }
     }
 
@@ -202,7 +205,7 @@ class HomeViewModel(
                 catalog.setWatchStatus(show.kind, show.slug, status)
             }
             events.publish(CatalogChange.WatchStatusChanged(show.id, updated))
-            notices.show(if (status == null) "Removed from Continue watching" else "Marked as ${status.label}")
+            notices.show(if (status == null) textOf(R.string.removed_from_continue_watching) else textOf(R.string.marked_as, textOf(status.label)))
             loadedSource?.let(::load)
         }
     }

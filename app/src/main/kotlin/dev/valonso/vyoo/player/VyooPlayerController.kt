@@ -14,6 +14,7 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.Artwork
 import dev.valonso.vyoo.data.api.CatalogApi
 import dev.valonso.vyoo.data.api.SessionHolder
@@ -32,8 +33,12 @@ import dev.valonso.vyoo.subtitles.CustomFontStore
 import dev.valonso.vyoo.subtitles.SubtitleFontCache
 import dev.valonso.vyoo.subtitles.SubtitleTypefaces
 import dev.valonso.vyoo.util.ApplicationScope
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asText
 import dev.valonso.vyoo.util.formatRuntimeMinutes
+import dev.valonso.vyoo.util.joinText
 import dev.valonso.vyoo.util.runSuspendCatching
+import dev.valonso.vyoo.util.textOf
 import dev.valonso.vyoo.util.userMessage
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -69,7 +74,7 @@ import timber.log.Timber
 @AssistedInject
 class VyooPlayerController(
     @Assisted initialSettings: AppSettings,
-    context: Context,
+    private val context: Context,
     okHttpClient: OkHttpClient,
     private val videos: VideoApi,
     catalog: CatalogApi,
@@ -194,10 +199,10 @@ class VyooPlayerController(
             _state.update { it.copy(playbackSpeed = playbackParameters.speed) }
 
         override fun onTracksChanged(tracks: Tracks) {
-            val subtitles = tracks.subtitleTracks()
+            val subtitles = tracks.subtitleTracks(context.resources)
             _state.update {
                 it.copy(
-                    audioTracks = tracks.audioTracks(),
+                    audioTracks = tracks.audioTracks(context.resources),
                     subtitleTracks = subtitles,
                     subtitlesDisabled = trackSelection.subtitlesDisabled || subtitles.none(SelectableTrack::isSelected),
                 )
@@ -214,10 +219,10 @@ class VyooPlayerController(
             val canTranscode = playback.item is PlaybackItem.Online && _state.value.currentQuality.isDirectPlay
             if (canTranscode && !playback.didFallBackToHls) {
                 playback.didFallBackToHls = true
-                showNotice("Direct play unsupported — switched to HLS transcoding")
+                showNotice(textOf(R.string.direct_play_unsupported_switched_to_hls_transcoding))
                 replaceStream(StreamQualityPreference.HLS_AUTO)
             } else {
-                showError(error.localizedMessage ?: "Playback failed (${error.errorCodeName}).")
+                showError(error.localizedMessage?.asText() ?: textOf(R.string.playback_failed, error.errorCodeName))
             }
         }
     }
@@ -305,7 +310,7 @@ class VyooPlayerController(
                 }
             }.onFailure { e ->
                 Timber.e(e, "Failed to load video %s", request.videoSlug)
-                showError(e.userMessage("Could not load video."))
+                showError(e.userMessage(R.string.could_not_load_video))
             }
         }
     }
@@ -331,7 +336,11 @@ class VyooPlayerController(
     private fun startDownload(item: PlaybackItem.Offline, startMs: Long) {
         val subtitles = item.extras.subtitles.mapIndexed { index, it -> it.toConfiguration(id = "offline-sub-$index") }
         _state.update { it.copy(currentQuality = StreamQualityPreference.ORIGINAL) }
-        start(item.toMediaItem(Uri.fromFile(File(item.download.filePath)), subtitles), startMs, item.extras.fonts)
+        start(
+            item.toMediaItem(context.resources, Uri.fromFile(File(item.download.filePath)), subtitles),
+            startMs,
+            item.extras.fonts,
+        )
     }
 
     private suspend fun startStream(item: PlaybackItem.Online, quality: StreamQualityPreference, startMs: Long) {
@@ -340,17 +349,21 @@ class VyooPlayerController(
         // Transcoded streams carry none.
         val tracks = item.info?.subtitles.orEmpty().filter { !it.link.isNullOrBlank() && (!isDirect || it.isExternal) }
         val subtitles = tracks.mapIndexed { index, track ->
-            track.toConfiguration(id = "vyoo-sub-${track.index ?: index}", url = videos.resolveUrl(track.link.orEmpty()))
+            track.toConfiguration(
+                context.resources,
+                id = "vyoo-sub-${track.index ?: index}",
+                url = videos.resolveUrl(track.link.orEmpty()),
+            )
         }
         // The same goes for the fonts of ASS subtitles.
         val needsFonts = !isDirect || tracks.any { it.isAssOrSsa }
         val fonts = if (needsFonts) subtitleFonts.load(item.info?.fonts.orEmpty()) else emptyList()
 
         val mediaItem = if (isDirect) {
-            item.toMediaItem(videos.directPlayUrl(item.videoSlug, playback.clientId).toUri(), subtitles)
+            item.toMediaItem(context.resources, videos.directPlayUrl(item.videoSlug, playback.clientId).toUri(), subtitles)
         } else {
             val url = videos.hlsMasterUrl(item.videoSlug, playback.clientId)
-            item.toMediaItem(url.toUri(), subtitles, MimeTypes.APPLICATION_M3U8)
+            item.toMediaItem(context.resources, url.toUri(), subtitles, MimeTypes.APPLICATION_M3U8)
         }
         _state.update { it.copy(currentQuality = quality, isLoading = true, errorMessage = null) }
         trackSelection.limitHeight(quality.maxHeight)
@@ -383,7 +396,7 @@ class VyooPlayerController(
         streamJob?.cancel()
         streamJob = scope.launch {
             runSuspendCatching { startStream(item, quality, positionMs) }
-                .onFailure { showError(it.userMessage("Could not switch streams.")) }
+                .onFailure { showError(it.userMessage(R.string.could_not_switch_streams)) }
         }
     }
 
@@ -435,7 +448,7 @@ class VyooPlayerController(
         val modes = VideoAspectMode.entries
         val next = modes[(_state.value.aspectMode.ordinal + 1) % modes.size]
         _state.update { it.copy(aspectMode = next) }
-        showNotice("Aspect ratio: ${next.label}")
+        showNotice(textOf(R.string.aspect_ratio_notice, textOf(next.label)))
     }
 
     fun selectQuality(quality: StreamQualityPreference) {
@@ -450,7 +463,7 @@ class VyooPlayerController(
             // Every HLS quality is a variant of the same stream.
             trackSelection.limitHeight(quality.maxHeight)
             _state.update { it.copy(currentQuality = quality) }
-            showNotice("Quality: ${quality.label}")
+            showNotice(textOf(R.string.quality_notice, textOf(quality.label)))
         }
     }
 
@@ -559,15 +572,15 @@ class VyooPlayerController(
         val decision = playback.skipper.decide(positionMs, durationMs, state.hasNext, state.settings::skipBehaviorFor)
         _state.update { it.copy(activeSkipPrompt = (decision as? ChapterSkipper.Decision.Offer)?.prompt) }
         if (decision is ChapterSkipper.Decision.Skip) {
-            val skipped = "Skipped ${decision.chapter.label.lowercase()}"
-            showNotice(if (decision.prompt.advancesToNextEpisode) "$skipped — starting next episode" else skipped)
+            val skipped = textOf(decision.chapter.skippedNotice)
+            showNotice(if (decision.prompt.advancesToNextEpisode) textOf(R.string.skipped_to_next_episode, skipped) else skipped)
             skip(decision.prompt)
         }
     }
 
     // --- episodes ---
 
-    private class NextEpisode(val request: Request, val title: String, val subtitle: String?, val thumbnail: Any?)
+    private class NextEpisode(val request: Request, val title: UiText, val subtitle: UiText?, val thumbnail: Any?)
 
     private fun artwork() = Artwork(sessions.current.baseUrl, _state.value.settings.preferOriginalArtwork)
 
@@ -588,15 +601,15 @@ class VyooPlayerController(
     private suspend fun findNextEpisode(): NextEpisode? = when (val item = playback.item) {
         // Looked up now: another episode may have finished downloading since this one started.
         is PlaybackItem.Offline -> downloads.nextEpisode(item.download)?.let {
-            NextEpisode(Request(it.videoSlug, it.id, startMs = 0L), it.title, it.subtitle, it.artworkFile)
+            NextEpisode(Request(it.videoSlug, it.id, startMs = 0L), it.title.asText(), it.subtitle?.asText(), it.artworkFile)
         }
         is PlaybackItem.Online -> item.video.next?.let { next ->
             next.video?.let { slug ->
                 NextEpisode(
                     Request(slug, startMs = 0L),
-                    title = next.entry?.displayTitle() ?: "Next episode",
+                    title = next.entry?.displayTitle() ?: textOf(R.string.next_episode),
                     subtitle = next.entry?.let { entry ->
-                        listOfNotNull(entry.displayCode(), formatRuntimeMinutes(entry.runtime)).joinToString(", ").ifBlank { null }
+                        listOfNotNull(entry.displayCode(), formatRuntimeMinutes(entry.runtime)).joinText(", ")
                     },
                     thumbnail = next.entry?.let { artwork().thumbnail(it) },
                 )
@@ -703,10 +716,10 @@ class VyooPlayerController(
 
     // --- messages ---
 
-    private fun showError(message: String) =
+    private fun showError(message: UiText) =
         _state.update { it.copy(isLoading = false, isBuffering = false, errorMessage = message) }
 
-    private fun showNotice(message: String) {
+    private fun showNotice(message: UiText) {
         noticeJob?.cancel()
         noticeJob = scope.launch {
             _state.update { it.copy(noticeMessage = message) }

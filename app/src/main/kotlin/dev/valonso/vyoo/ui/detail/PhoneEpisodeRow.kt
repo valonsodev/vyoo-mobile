@@ -18,12 +18,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.db.DownloadEntity
 import dev.valonso.vyoo.data.model.Entry
 import dev.valonso.vyoo.ui.components.MoreButton
 import dev.valonso.vyoo.ui.components.pagePadding
+import dev.valonso.vyoo.util.asString
 
 /** An episode on phones. What can be done with it besides playing it is in a menu. */
 @Composable
@@ -50,7 +53,10 @@ internal fun PhoneEpisodeRow(
                 if (videoSlug == null) {
                     Modifier
                 } else {
-                    Modifier.combinedClickable(onLongClickLabel = "More options", onLongClick = openMenu) { onPlay(videoSlug, false) }
+                    Modifier.combinedClickable(
+                        onLongClickLabel = stringResource(R.string.more_options),
+                        onLongClick = openMenu,
+                    ) { onPlay(videoSlug, false) }
                 },
             )
             .padding(horizontal = pagePadding, vertical = 10.dp),
@@ -60,7 +66,7 @@ internal fun PhoneEpisodeRow(
             EpisodeThumbnail(entry, Modifier.width(136.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
-                    text = entry.numberedTitle(),
+                    text = entry.numberedTitle().asString(),
                     style = MaterialTheme.typography.titleSmall,
                     color = if (videoSlug != null && !entry.isWatched) colors.onSurface else colors.onSurfaceVariant,
                     maxLines = 2,
@@ -68,7 +74,7 @@ internal fun PhoneEpisodeRow(
                 )
                 EpisodeDetail(entry, download)
             }
-            if (videoSlug != null) MoreButton("Options for ${entry.numberedTitle()}", openMenu)
+            if (videoSlug != null) MoreButton(stringResource(R.string.options_for, entry.numberedTitle().asString()), openMenu)
         }
         // What was watched is known, and is still in the menu.
         entry.description?.takeIf { it.isNotBlank() && !entry.isWatched }?.let { description ->

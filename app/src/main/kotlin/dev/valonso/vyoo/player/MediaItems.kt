@@ -1,5 +1,6 @@
 package dev.valonso.vyoo.player
 
+import android.content.res.Resources
 import android.net.Uri
 import androidx.core.net.toUri
 import androidx.media3.common.C
@@ -12,19 +13,20 @@ import dev.valonso.vyoo.data.model.isAssOrSsa
 import java.io.File
 
 internal fun PlaybackItem.toMediaItem(
+    resources: Resources,
     uri: Uri,
     subtitles: List<MediaItem.SubtitleConfiguration>,
     mimeType: String? = null,
 ): MediaItem = MediaItem.Builder()
     .setUri(uri)
     .setMimeType(mimeType)
-    .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setSubtitle(subtitle).build())
+    .setMediaMetadata(MediaMetadata.Builder().setTitle(title.resolve(resources)).setSubtitle(subtitle?.resolve(resources)).build())
     .setSubtitleConfigurations(subtitles)
     .build()
 
 /** This track as a file served at [url]. */
-internal fun SubtitleTrackInfo.toConfiguration(id: String, url: String): MediaItem.SubtitleConfiguration =
-    subtitleConfiguration(url.toUri(), id, displayLabel(), language, extension, codec, isDefault, isForced)
+internal fun SubtitleTrackInfo.toConfiguration(resources: Resources, id: String, url: String): MediaItem.SubtitleConfiguration =
+    subtitleConfiguration(url.toUri(), id, displayLabel().resolve(resources), language, extension, codec, isDefault, isForced)
 
 internal fun DownloadSubtitleEntity.toConfiguration(id: String): MediaItem.SubtitleConfiguration =
     subtitleConfiguration(Uri.fromFile(File(filePath)), id, label, language, extension, codec, isDefault, isForced)

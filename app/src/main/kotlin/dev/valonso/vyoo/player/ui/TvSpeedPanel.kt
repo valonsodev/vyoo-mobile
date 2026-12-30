@@ -22,9 +22,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import dev.valonso.vyoo.player.VyooPlayerController
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.player.PLAYBACK_SPEEDS
+import dev.valonso.vyoo.player.VyooPlayerController
 import dev.valonso.vyoo.ui.components.TvAccentButton
 import dev.valonso.vyoo.ui.components.TvStepDial
 import dev.valonso.vyoo.ui.theme.VyooColors
@@ -66,7 +68,7 @@ internal fun TvSpeedPanel(speed: Float, speedStep: Float, player: VyooPlayerCont
             Box(modifier = Modifier.height(18.dp), contentAlignment = Alignment.Center) {
                 if (dialFocused && !isSameSpeed(speed, 1f)) {
                     Text(
-                        text = "Press OK for 1×",
+                        text = stringResource(R.string.press_ok_for_1x),
                         style = MaterialTheme.typography.labelSmall,
                         color = VyooColors.TextMuted,
                     )

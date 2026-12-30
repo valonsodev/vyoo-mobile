@@ -1,9 +1,12 @@
 package dev.valonso.vyoo.data.downloads
 
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.KyooApiException
 import dev.valonso.vyoo.data.api.KyooHttp
 import dev.valonso.vyoo.data.api.KyooJson
 import dev.valonso.vyoo.data.model.ConversionStatus
+import dev.valonso.vyoo.util.asText
+import dev.valonso.vyoo.util.textOf
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -109,9 +112,9 @@ internal class ResumableDownload(private val http: KyooHttp, private val target:
     private fun Response.failure(): IOException {
         val isConversion = code == HTTP_SERVER_ERROR && header("Content-Type").orEmpty().contains("json")
         val message = if (isConversion) {
-            conversionStatus().error?.lineSequence()?.lastOrNull { it.isNotBlank() } ?: "The server couldn't convert the video."
+            conversionStatus().error?.lineSequence()?.lastOrNull { it.isNotBlank() }?.asText() ?: textOf(R.string.the_server_couldnt_convert_the_video)
         } else {
-            "HTTP $code while downloading video"
+            textOf(R.string.http_while_downloading_video, code)
         }
         return KyooApiException(code, message)
     }

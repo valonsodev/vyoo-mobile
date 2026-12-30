@@ -1,5 +1,6 @@
 package dev.valonso.vyoo.data.api
 
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.HttpMethod.DELETE
 import dev.valonso.vyoo.data.api.HttpMethod.PATCH
 import dev.valonso.vyoo.data.api.HttpMethod.POST
@@ -22,6 +23,8 @@ import dev.valonso.vyoo.data.model.ShowKind
 import dev.valonso.vyoo.data.model.TranscodeStream
 import dev.valonso.vyoo.data.model.UnmatchedVideo
 import dev.valonso.vyoo.data.model.VideoMapping
+import dev.valonso.vyoo.util.checkForUser
+import dev.valonso.vyoo.util.textOf
 import dev.zacsweers.metro.Inject
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -95,12 +98,12 @@ class AdminApi(private val http: KyooHttp) {
         } else {
             listOf(LinkTarget.Movie(show.slug))
         }
-        require(targets.isNotEmpty()) { "Choose an episode before linking this file to a series." }
+        checkForUser(targets.isNotEmpty()) { textOf(R.string.choose_an_episode_before_linking_this_file) }
         try {
             replaceLinks(video.id, targets)
         } catch (e: KyooApiException) {
             if (e.statusCode != UNPROCESSABLE || !show.isSerie) throw e
-            throw KyooApiException(e.statusCode, "${show.name} has no such episode. Check the season and episode numbers.")
+            throw KyooApiException(e.statusCode, textOf(R.string.no_such_episode, show.name))
         }
     }
 
@@ -164,7 +167,7 @@ class AdminApi(private val http: KyooHttp) {
 
     private fun titleRequest(match: MetadataMatch, videos: JsonArray): JsonObject {
         val ids = match.providerIds
-        require(ids.isNotEmpty()) { "The selected title has no provider IDs." }
+        checkForUser(ids.isNotEmpty()) { textOf(R.string.the_selected_title_has_no_provider_ids) }
         return buildJsonObject {
             put("title", match.name)
             put("year", match.year)

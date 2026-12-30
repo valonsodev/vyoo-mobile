@@ -30,15 +30,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.valonso.vyoo.player.VyooPlayerController
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.player.PlayerUiState
+import dev.valonso.vyoo.player.VyooPlayerController
 import dev.valonso.vyoo.ui.components.TvAccentButton
 import dev.valonso.vyoo.ui.components.rememberHapticAction
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
 
 /** Delays or advances the subtitles, in the steps set in the settings. */
 @Composable
@@ -52,9 +54,9 @@ internal fun SubtitleTimingSection(state: PlayerUiState, player: VyooPlayerContr
 
     if (typing) {
         TypedNumberDialog(
-            title = "Subtitle timing offset",
+            title = stringResource(R.string.subtitle_timing_offset),
             initialValue = formatDelayMs(delayMs),
-            hint = "e.g. 0.4s, -250ms, or +1.2",
+            hint = stringResource(R.string.e_g_0_4s_250ms_or_1),
             onConfirm = { raw ->
                 val typed = parseDelayMsInput(raw)
                 if (typed != null) {
@@ -81,7 +83,7 @@ internal fun SubtitleTimingSection(state: PlayerUiState, player: VyooPlayerContr
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Timing offset",
+                text = stringResource(R.string.timing_offset),
                 style = MaterialTheme.typography.titleSmall,
                 color = VyooColors.TextPrimary,
                 modifier = Modifier.weight(1f),
@@ -136,7 +138,7 @@ internal fun SubtitleTimingSection(state: PlayerUiState, player: VyooPlayerContr
 private fun TvResetButton(enabled: Boolean, onClick: () -> Unit) {
     val label = @Composable { color: Color ->
         Box(modifier = Modifier.padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-            Text(text = "Reset", style = MaterialTheme.typography.labelMedium, color = color)
+            Text(text = stringResource(R.string.reset), style = MaterialTheme.typography.labelMedium, color = color)
         }
     }
     if (enabled) {
@@ -171,7 +173,7 @@ private fun PhoneResetButton(enabled: Boolean, onClick: () -> Unit) {
             .alpha(if (enabled) 1f else 0.35f),
     ) {
         Text(
-            text = "Reset",
+            text = stringResource(R.string.reset),
             style = MaterialTheme.typography.labelMedium,
             color = if (enabled) VyooColors.AccentHover else VyooColors.TextMuted,
         )

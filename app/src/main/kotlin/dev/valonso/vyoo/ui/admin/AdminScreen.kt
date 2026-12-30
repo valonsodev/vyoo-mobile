@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -44,6 +45,7 @@ import dev.valonso.vyoo.ui.settings.SettingsScaffold
 import dev.valonso.vyoo.ui.settings.SettingsTopBar
 import dev.valonso.vyoo.ui.settings.TvRailTab
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.asString
 
 private const val BACK_KEY = "back"
 private const val RETRY_KEY = "retry"
@@ -84,27 +86,27 @@ fun AdminScreen(onBack: () -> Unit, viewModel: AdminViewModel = graphViewModel {
 
     SettingsScaffold(snackbar) {
         SettingsTopBar(
-            title = "Administration",
+            title = stringResource(R.string.administration),
             onBack = onBack,
             backModifier = Modifier.tvFocusItem(focusRegistry, BACK_KEY),
         ) {
             if (state.tabs.isNotEmpty()) {
-                SettingsIconButton(R.drawable.ic_refresh, "Refresh", onClick = viewModel::reload)
+                SettingsIconButton(R.drawable.ic_refresh, stringResource(R.string.refresh), onClick = viewModel::reload)
             }
         }
         val error = state.accountError
         when {
             !state.accountLoaded -> CenteredSpinner()
             error != null -> StateMessagePanel(
-                title = "Couldn't load your account",
-                body = error,
-                actionLabel = "Retry",
+                title = stringResource(R.string.couldnt_load_your_account),
+                body = error.asString(),
+                actionLabel = stringResource(R.string.retry),
                 onAction = viewModel::loadAccount,
                 actionModifier = Modifier.tvFocusItem(focusRegistry, RETRY_KEY),
             )
             state.tabs.isEmpty() -> StateMessagePanel(
-                title = "No admin access",
-                body = "Your account has no administration permissions on this server.",
+                title = stringResource(R.string.no_admin_access),
+                body = stringResource(R.string.your_account_has_no_administration_permissions_on),
             )
             isTv -> TvAdminPages(state, viewModel, focusRegistry, openDialog)
             else -> PhoneAdminPages(state, viewModel, openDialog)
@@ -137,7 +139,7 @@ private fun TvAdminPages(
         LazyColumn(Modifier.width(248.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(state.tabs, key = { it.name }) { tab ->
                 TvRailTab(
-                    label = tab.label,
+                    label = stringResource(tab.label),
                     selected = tab == state.tab,
                     onSelect = { viewModel.selectTab(tab) },
                     modifier = Modifier.tvFocusItem(focusRegistry, tab.focusKey),
@@ -167,7 +169,7 @@ private fun PhoneAdminPages(state: AdminUiState, viewModel: AdminViewModel, onOp
             Tab(
                 selected = tab == state.tab,
                 onClick = { viewModel.selectTab(tab) },
-                text = { Text(tab.label, style = MaterialTheme.typography.titleSmall) },
+                text = { Text(stringResource(tab.label), style = MaterialTheme.typography.titleSmall) },
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

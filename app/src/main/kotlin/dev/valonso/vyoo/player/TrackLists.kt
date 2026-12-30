@@ -1,16 +1,18 @@
 package dev.valonso.vyoo.player
 
+import android.content.res.Resources
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Tracks
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.util.LanguageMatcher
 
-internal fun Tracks.audioTracks(): List<SelectableTrack> =
-    selectable(C.TRACK_TYPE_AUDIO) { format, position -> format.audioLabel() ?: "Audio $position" }
+internal fun Tracks.audioTracks(resources: Resources): List<SelectableTrack> =
+    selectable(C.TRACK_TYPE_AUDIO) { format, position -> format.audioLabel(resources) ?: resources.getString(R.string.audio_number, position) }
 
-internal fun Tracks.subtitleTracks(): List<SelectableTrack> =
-    selectable(C.TRACK_TYPE_TEXT) { format, position -> format.subtitleLabel() ?: "Subtitle $position" }
+internal fun Tracks.subtitleTracks(resources: Resources): List<SelectableTrack> =
+    selectable(C.TRACK_TYPE_TEXT) { format, position -> format.subtitleLabel(resources) ?: resources.getString(R.string.subtitle_number, position) }
 
 internal fun Tracks.formatOf(track: SelectableTrack): Format? =
     groups.getOrNull(track.groupIndex)?.takeIf { track.trackIndex < it.length }?.getTrackFormat(track.trackIndex)
@@ -37,20 +39,20 @@ private fun Tracks.selectable(type: Int, label: (Format, position: Int) -> Strin
 
 private val Format.isAss: Boolean get() = sampleMimeType == MimeTypes.TEXT_SSA || codecs == MimeTypes.TEXT_SSA
 
-private fun Format.audioLabel(): String? = labelOf {
+private fun Format.audioLabel(resources: Resources): String? = labelOf {
     when (channelCount) {
         Format.NO_VALUE, 0 -> Unit
-        1 -> add("Mono")
-        2 -> add("Stereo")
+        1 -> add(resources.getString(R.string.mono))
+        2 -> add(resources.getString(R.string.stereo))
         6 -> add("5.1")
         8 -> add("7.1")
-        else -> add("${channelCount}ch")
+        else -> add(resources.getQuantityString(R.plurals.channel_count, channelCount, channelCount))
     }
     sampleMimeType?.let { add(it.substringAfter('/').uppercase()) }
 }
 
-private fun Format.subtitleLabel(): String? = labelOf {
-    if (selectionFlags and C.SELECTION_FLAG_FORCED != 0) add("Forced")
+private fun Format.subtitleLabel(resources: Resources): String? = labelOf {
+    if (selectionFlags and C.SELECTION_FLAG_FORCED != 0) add(resources.getString(R.string.forced))
     val format = when {
         isAss -> "ASS"
         sampleMimeType == MimeTypes.APPLICATION_SUBRIP -> "SRT"

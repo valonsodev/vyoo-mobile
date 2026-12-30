@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -39,17 +40,22 @@ import dev.valonso.vyoo.ui.components.tvFocusItem
 import dev.valonso.vyoo.ui.navigation.playLabel
 import dev.valonso.vyoo.ui.settings.icon
 import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asString
+import dev.valonso.vyoo.util.asText
 import dev.valonso.vyoo.util.formatRuntimeMinutes
 import dev.valonso.vyoo.util.genreLabel
+import dev.valonso.vyoo.util.joinText
+import dev.valonso.vyoo.util.textOf
 import kotlinx.coroutines.delay
 
 /** What a hero is about: a title and, when it is there to be gone on with, which [entry] of it. */
 internal data class HeroContent(val show: Show, val entry: Entry? = null)
 
-private fun HeroContent.playLabel(): String = when {
+private fun HeroContent.playLabel(): UiText = when {
     entry == null -> show.playLabel()
-    entry.isOngoing -> "Resume"
-    else -> "Play"
+    entry.isOngoing -> textOf(R.string.resume)
+    else -> textOf(R.string.play)
 }
 
 /**
@@ -113,14 +119,14 @@ private fun TvHeroBanner(
             }
             Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 AdaptiveActionButton(
-                    text = content.playLabel(),
+                    text = content.playLabel().asString(),
                     icon = R.drawable.ic_play_arrow,
                     primary = true,
                     onClick = onPlay,
                     modifier = Modifier.tvFocusItem(focusRegistry, "hero_play"),
                 )
                 AdaptiveActionButton(
-                    text = "Details",
+                    text = stringResource(R.string.details),
                     icon = R.drawable.ic_info,
                     primary = false,
                     onClick = onDetails,
@@ -160,14 +166,14 @@ internal fun PhoneHero(
             if (entry != null) HeroEntryProgress(entry) else HeroMeta(show)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AdaptiveActionButton(
-                    text = content.playLabel(),
+                    text = content.playLabel().asString(),
                     icon = R.drawable.ic_play_arrow,
                     primary = true,
                     onClick = onPlay,
                     modifier = Modifier.weight(1f),
                 )
                 AdaptiveActionButton(
-                    text = "Details",
+                    text = stringResource(R.string.details),
                     icon = R.drawable.ic_info,
                     primary = false,
                     onClick = onDetails,
@@ -184,14 +190,14 @@ internal fun phoneHeroHeight(windowHeight: Dp): Dp =
 /** Which episode comes next and, if it was left halfway, how much of it is left. */
 @Composable
 private fun HeroEntryProgress(entry: Entry) {
-    val label = listOfNotNull(entry.displayCode(), entry.name?.takeIf { it.isNotBlank() && it != entry.show?.name })
-        .joinToString(", ")
+    val label = listOfNotNull(entry.displayCode(), entry.name?.takeIf { it.isNotBlank() && it != entry.show?.name }?.asText())
+        .joinText(", ")
     val timeLeft = entry.timeLeftLabel()
-    if (label.isBlank() && !entry.isOngoing) return
+    if (label == null && !entry.isOngoing) return
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (label.isNotBlank()) {
+        if (label != null) {
             Text(
-                text = label,
+                text = label.asString(),
                 style = MaterialTheme.typography.titleSmall,
                 color = VyooColors.TextOnMedia,
                 maxLines = 1,
@@ -203,7 +209,7 @@ private fun HeroEntryProgress(entry: Entry) {
                 HairlineProgressBar(entry.progress?.progressFraction ?: 0f, Modifier.weight(1f))
                 if (timeLeft != null) {
                     Text(
-                        text = timeLeft,
+                        text = timeLeft.asString(),
                         style = MaterialTheme.typography.bodySmall,
                         color = VyooColors.TextOnMedia.copy(alpha = 0.78f),
                     )
@@ -216,14 +222,13 @@ private fun HeroEntryProgress(entry: Entry) {
 @Composable
 private fun HeroMeta(show: Show) {
     val meta = listOfNotNull(
-        show.yearLabel(),
+        show.yearLabel()?.asText(),
         formatRuntimeMinutes(show.runtime),
-        show.topRatingOutOfTen()?.let { "★ $it" },
-        show.genres.take(2).joinToString(", ", transform = ::genreLabel).takeIf { it.isNotBlank() },
-    ).joinToString("   ")
-    if (meta.isBlank()) return
+        show.topRatingOutOfTen()?.let { "★ $it".asText() },
+        show.genres.take(2).map(::genreLabel).joinText(", "),
+    ).joinText("   ") ?: return
     Text(
-        text = meta,
+        text = meta.asString(),
         style = MaterialTheme.typography.bodyMedium,
         color = VyooColors.TextOnMedia.copy(alpha = 0.78f),
         maxLines = 1,

@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -26,10 +27,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.AccountSession
 import dev.valonso.vyoo.ui.components.AdaptiveDialogButton
 import dev.valonso.vyoo.ui.components.ConfirmDialog
 import dev.valonso.vyoo.ui.components.PasswordField
+import dev.valonso.vyoo.util.asString
 
 /** A dialog opened from the Account or Sessions settings. */
 internal sealed interface AccountDialog : SettingsDialog {
@@ -56,89 +59,90 @@ internal fun AccountDialogHost(
     val error = state.edit.error
     when (dialog) {
         AccountDialog.Username -> TextFieldDialog(
-            title = "Change username",
-            label = "Username",
+            title = stringResource(R.string.change_username),
+            label = stringResource(R.string.username),
             initial = account.username,
             busy = busy,
-            error = error,
+            error = error?.asString(),
             // Kyoo rejects usernames with @, which it keeps for emails.
             isValid = { it.isNotBlank() && '@' !in it },
             onConfirm = viewModel::changeUsername,
             onDismiss = onDismiss,
         )
         AccountDialog.Email -> TextFieldDialog(
-            title = "Change email",
-            label = "Email",
+            title = stringResource(R.string.change_email),
+            label = stringResource(R.string.email),
             initial = account.email,
             keyboardType = KeyboardType.Email,
             busy = busy,
-            error = error,
+            error = error?.asString(),
             isValid = { '@' in it },
             onConfirm = viewModel::changeEmail,
             onDismiss = onDismiss,
         )
-        AccountDialog.Password -> PasswordDialog(account.hasPassword, busy, error, viewModel::changePassword, onDismiss)
+        AccountDialog.Password -> PasswordDialog(account.hasPassword, busy, error?.asString(), viewModel::changePassword, onDismiss)
         AccountDialog.RemoveAvatar -> ConfirmDialog(
-            title = "Remove profile picture?",
-            description = "Your account goes back to showing your initial.",
-            action = "Remove",
+            title = stringResource(R.string.remove_profile_picture_question),
+            description = stringResource(R.string.your_account_goes_back_to_showing_your),
+            action = stringResource(R.string.remove),
             onConfirm = viewModel::removeAvatar,
             onDismiss = onDismiss,
             busy = busy,
-            error = error,
+            error = error?.asString(),
         )
         is AccountDialog.Unlink -> if (account.hasPassword) {
             ConfirmDialog(
-                title = "Unlink ${dialog.label}?",
-                description = "You won't be able to sign in with ${dialog.label} until you link it again.",
-                action = "Unlink",
+                title = stringResource(R.string.unlink_question, dialog.label),
+                description = stringResource(R.string.you_wont_be_able_to_sign_in, dialog.label),
+                action = stringResource(R.string.unlink),
                 onConfirm = { viewModel.unlinkOidc(dialog.provider) },
                 onDismiss = onDismiss,
                 busy = busy,
-                error = error,
+                error = error?.asString(),
             )
         } else {
             // The server only unlinks from accounts with a password.
             AlertDialog(
                 onDismissRequest = onDismiss,
-                title = { Text("Set a password first") },
-                text = { Text("Kyoo can only unlink ${dialog.label} from an account with a password.") },
-                confirmButton = { AdaptiveDialogButton("OK", onDismiss, initialFocus = true) },
+                title = { Text(stringResource(R.string.set_a_password_first)) },
+                text = { Text(stringResource(R.string.kyoo_can_only_unlink_from_an_account, dialog.label)) },
+                confirmButton = { AdaptiveDialogButton(stringResource(R.string.ok), onDismiss, initialFocus = true) },
             )
         }
         AccountDialog.DeleteAccount -> DeleteAccountDialog(
             username = account.username,
-            serverName = state.server?.name ?: "this server",
+            serverName = state.server?.name ?: stringResource(R.string.this_server_inline),
             busy = busy,
-            error = error,
+            error = error?.asString(),
             onConfirm = viewModel::deleteAccount,
             onDismiss = onDismiss,
         )
         AccountDialog.SignInTv -> SignInTvDialog(
             code = state.tvCode,
             busy = busy,
-            error = error,
+            error = error?.asString(),
             onCodeChange = viewModel::setTvCode,
             onApprove = viewModel::approveTvCode,
             onDismiss = onDismiss,
         )
         AccountDialog.RevokeOthers -> ConfirmDialog(
-            title = "Sign out all other devices?",
-            description = "They will have to sign in again. This device stays signed in.",
-            action = "Sign out",
+            title = stringResource(R.string.sign_out_all_other_devices_question),
+            description = stringResource(R.string.they_will_have_to_sign_in_again),
+            action = stringResource(R.string.sign_out),
             onConfirm = viewModel::revokeOtherSessions,
             onDismiss = onDismiss,
             busy = busy,
-            error = error,
+            error = error?.asString(),
         )
         is AccountDialog.Revoke -> ConfirmDialog(
-            title = "Sign out ${dialog.session.device ?: "this device"}?",
-            description = "That device will have to sign in again.",
-            action = "Sign out",
+            title = dialog.session.device?.let { stringResource(R.string.sign_out_question, it) }
+                ?: stringResource(R.string.sign_out_this_question),
+            description = stringResource(R.string.that_device_will_have_to_sign_in),
+            action = stringResource(R.string.sign_out),
             onConfirm = { viewModel.revokeSession(dialog.session) },
             onDismiss = onDismiss,
             busy = busy,
-            error = error,
+            error = error?.asString(),
         )
     }
 }
@@ -155,10 +159,10 @@ private fun DeleteAccountDialog(
 ) {
     var typed by remember { mutableStateOf("") }
     EditDialog(
-        title = "Delete your account?",
+        title = stringResource(R.string.delete_your_account),
         busy = busy,
         error = error,
-        action = "Delete account",
+        action = stringResource(R.string.delete_account),
         canConfirm = !busy && typed.trim() == username,
         onConfirm = onConfirm,
         onDismiss = onDismiss,
@@ -166,16 +170,15 @@ private fun DeleteAccountDialog(
         destructive = true,
     ) {
         Text(
-            "Your watch history and sessions on $serverName are deleted, and the server is removed from this device. " +
-                "This can't be undone.",
+            stringResource(R.string.delete_account_description, serverName),
         )
-        Text("Type $username to confirm.")
+        Text(stringResource(R.string.type_to_confirm, username))
         OutlinedTextField(
             value = typed,
             onValueChange = { typed = it },
             singleLine = true,
             enabled = !busy,
-            label = { Text("Username") },
+            label = { Text(stringResource(R.string.username)) },
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
         )
     }
@@ -192,16 +195,16 @@ private fun SignInTvDialog(
 ) {
     val canApprove = code.length == DEVICE_CODE_LENGTH && !busy
     EditDialog(
-        title = "Sign in a TV",
+        title = stringResource(R.string.sign_in_a_tv),
         busy = busy,
         error = error,
-        action = if (busy) "Approving…" else "Approve",
+        action = stringResource(if (busy) R.string.approving else R.string.approve),
         canConfirm = canApprove,
         onConfirm = onApprove,
         onDismiss = onDismiss,
         spacing = 10.dp,
     ) {
-        Text("Enter the 8-character code shown on your TV.")
+        Text(stringResource(R.string.enter_the_8_character_code_shown_on))
         OutlinedTextField(
             value = code,
             onValueChange = onCodeChange,
@@ -242,7 +245,7 @@ private fun TextFieldDialog(
         title = title,
         busy = busy,
         error = error,
-        action = "Save",
+        action = stringResource(R.string.save),
         canConfirm = !busy && isValid(trimmed) && trimmed != initial,
         onConfirm = { onConfirm(trimmed) },
         onDismiss = onDismiss,
@@ -272,18 +275,18 @@ private fun PasswordDialog(
     val mismatch = confirm.isNotEmpty() && confirm != new
     val canSave = !busy && new.isNotEmpty() && new == confirm && (!hasPassword || old.isNotEmpty())
     EditDialog(
-        title = if (hasPassword) "Change password" else "Set a password",
+        title = stringResource(if (hasPassword) R.string.change_password else R.string.set_a_password),
         busy = busy,
         error = error,
-        action = "Save",
+        action = stringResource(R.string.save),
         canConfirm = canSave,
         onConfirm = { onConfirm(old.takeIf { hasPassword }, new) },
         onDismiss = onDismiss,
     ) {
-        if (hasPassword) PasswordField(old, { old = it }, "Current password", enabled = !busy)
-        PasswordField(new, { new = it }, "New password", enabled = !busy)
-        PasswordField(confirm, { confirm = it }, "Confirm new password", enabled = !busy)
-        if (mismatch) Text("The passwords don't match.", color = MaterialTheme.colorScheme.error)
+        if (hasPassword) PasswordField(old, { old = it }, stringResource(R.string.current_password), enabled = !busy)
+        PasswordField(new, { new = it }, stringResource(R.string.new_password), enabled = !busy)
+        PasswordField(confirm, { confirm = it }, stringResource(R.string.confirm_new_password), enabled = !busy)
+        if (mismatch) Text(stringResource(R.string.the_passwords_dont_match), color = MaterialTheme.colorScheme.error)
     }
 }
 
@@ -318,7 +321,13 @@ private fun EditDialog(
             AdaptiveDialogButton(action, onConfirm, enabled = canConfirm, destructive = destructive)
         },
         dismissButton = {
-            AdaptiveDialogButton("Cancel", onDismiss, enabled = !busy, primary = false, initialFocus = true)
+            AdaptiveDialogButton(
+                stringResource(R.string.cancel),
+                onDismiss,
+                enabled = !busy,
+                primary = false,
+                initialFocus = true,
+            )
         },
     )
 }

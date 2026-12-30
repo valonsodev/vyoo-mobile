@@ -13,10 +13,12 @@ import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.Show
 import dev.valonso.vyoo.ui.components.rememberHapticAction
 import dev.valonso.vyoo.ui.navigation.isMovieInProgress
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.textOf
 
 /** An entry of the "More actions" menu. */
 internal data class TitleAction(
-    val label: String,
+    val label: UiText,
     @DrawableRes val icon: Int,
     val destructive: Boolean = false,
     val onClick: () -> Unit,
@@ -36,13 +38,13 @@ internal fun rememberTitleActions(
     return remember(show, state.permissions, state.isManaging, canMarkSeason, page, viewModel, context) {
         buildList {
             if (show.isMovie) addMovieFileActions(show, page)
-            if (canMarkSeason) add(TitleAction("Mark season watched", R.drawable.ic_visibility) {
+            if (canMarkSeason) add(TitleAction(textOf(R.string.mark_season_watched), R.drawable.ic_visibility) {
                 page.closePanel()
                 haptic(HapticFeedbackConstantsCompat.CONFIRM)
                 viewModel.markCurrentSeasonWatched()
             })
             show.trailerUrl?.takeIf { it.isNotBlank() }?.let { trailer ->
-                add(TitleAction("Watch trailer", R.drawable.ic_play_arrow) {
+                add(TitleAction(textOf(R.string.watch_trailer), R.drawable.ic_play_arrow) {
                     page.closePanel()
                     // There may be no app to open it with.
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, trailer.toUri())) }
@@ -57,17 +59,17 @@ private fun MutableList<TitleAction>.addMovieFileActions(show: Show, page: Detai
     val files = show.videos.orEmpty()
     val first = files.firstOrNull() ?: return
     val hasVersions = files.size > 1
-    if (show.isMovieInProgress) add(TitleAction("Play from start", R.drawable.ic_replay) {
+    if (show.isMovieInProgress) add(TitleAction(textOf(R.string.play_from_start), R.drawable.ic_replay) {
         page.closePanel()
         page.play(first.slug, fromStart = true)
     })
-    if (hasVersions) add(TitleAction("Play a version", R.drawable.ic_play_arrow) {
+    if (hasVersions) add(TitleAction(textOf(R.string.play_a_version), R.drawable.ic_play_arrow) {
         page.open(DetailPanel.CHOOSE_PLAY)
     })
-    add(TitleAction("File info", R.drawable.ic_info) {
+    add(TitleAction(textOf(R.string.file_info), R.drawable.ic_info) {
         if (hasVersions) page.open(DetailPanel.CHOOSE_INFO) else page.openFileInfo(first.slug)
     })
-    if (hasVersions) add(TitleAction("Download a version", R.drawable.ic_download) {
+    if (hasVersions) add(TitleAction(textOf(R.string.download_a_version), R.drawable.ic_download) {
         page.open(DetailPanel.CHOOSE_DOWNLOAD)
     })
 }
@@ -79,18 +81,18 @@ private fun MutableList<TitleAction>.addManagementActions(
     viewModel: ShowDetailViewModel,
 ) {
     if (!show.isCollection) {
-        if (state.canWriteCatalog) add(TitleAction("Edit video mappings", R.drawable.ic_video_library) {
+        if (state.canWriteCatalog) add(TitleAction(textOf(R.string.edit_video_mappings), R.drawable.ic_video_library) {
             page.open(DetailPanel.MAPPINGS)
         })
-        if (state.canRemap) add(TitleAction("Remap title", R.drawable.ic_search) {
+        if (state.canRemap) add(TitleAction(textOf(R.string.remap_title), R.drawable.ic_search) {
             page.open(DetailPanel.REMAP)
         })
-        if (state.canRefreshMetadata && !state.isManaging) add(TitleAction("Refresh metadata", R.drawable.ic_refresh) {
+        if (state.canRefreshMetadata && !state.isManaging) add(TitleAction(textOf(R.string.refresh_metadata), R.drawable.ic_refresh) {
             page.closePanel()
             viewModel.refreshMetadata()
         })
     }
-    if (state.canWriteCatalog) add(TitleAction("Delete from library", R.drawable.ic_delete, destructive = true) {
+    if (state.canWriteCatalog) add(TitleAction(textOf(R.string.delete_from_library), R.drawable.ic_delete, destructive = true) {
         page.open(DetailPanel.DELETE)
     })
 }

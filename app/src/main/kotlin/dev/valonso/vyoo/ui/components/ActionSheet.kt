@@ -37,10 +37,12 @@ import dev.valonso.vyoo.data.api.ImageQuality
 import dev.valonso.vyoo.data.model.Entry
 import dev.valonso.vyoo.ui.LocalArtwork
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asString
 
 /** Something to do with what an [ActionSheet] is about. */
 internal data class SheetAction(
-    val label: String,
+    val label: UiText,
     @DrawableRes val icon: Int,
     val destructive: Boolean = false,
     val onClick: () -> Unit,
@@ -51,7 +53,7 @@ internal data class SheetAction(
 internal fun EntrySheet(
     entry: Entry,
     title: String,
-    details: List<String>,
+    details: List<UiText>,
     actions: List<SheetAction>,
     onDismiss: () -> Unit,
     description: String? = null,
@@ -71,7 +73,7 @@ internal fun EntrySheet(
 @Composable
 internal fun ActionSheet(
     title: String,
-    details: List<String>,
+    details: List<UiText>,
     actions: List<SheetAction>,
     onDismiss: () -> Unit,
     description: String? = null,
@@ -103,7 +105,7 @@ internal fun ActionSheet(
                 Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 details.forEach { detail ->
                     Text(
-                        text = detail,
+                        text = detail.asString(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -155,6 +157,6 @@ private fun ActionContent(action: SheetAction, sidePadding: Dp) {
         horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Icon(painterResource(action.icon), contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
-        Text(action.label, style = MaterialTheme.typography.bodyLarge, color = color)
+        Text(action.label.asString(), style = MaterialTheme.typography.bodyLarge, color = color)
     }
 }

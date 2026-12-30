@@ -32,9 +32,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.valonso.vyoo.player.VyooPlayerController
 import dev.valonso.vyoo.player.PlayerUiState
+import dev.valonso.vyoo.player.VyooPlayerController
 import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.asString
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
@@ -109,7 +110,7 @@ fun PlayerScreen(
                     .size(44.dp),
             )
         }
-        state.errorMessage?.let { PlaybackError(it, onRetry = controller::retry, retryFocus = focus.retry) }
+        state.errorMessage?.let { PlaybackError(it.asString(), onRetry = controller::retry, retryFocus = focus.retry) }
         DoubleTapSeekOverlay(
             burst = screen.doubleTap.burst,
             visible = !isInPipMode && !screen.scrub.isActive && screen.panel == null,

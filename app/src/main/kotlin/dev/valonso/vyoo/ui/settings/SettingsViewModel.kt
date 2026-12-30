@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import coil3.SingletonImageLoader
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.db.ServerEntity
 import dev.valonso.vyoo.data.downloads.DownloadRepository
 import dev.valonso.vyoo.data.prefs.AccountSettings
@@ -15,8 +16,10 @@ import dev.valonso.vyoo.subtitles.SubtitleFontCache
 import dev.valonso.vyoo.ui.UserMessages
 import dev.valonso.vyoo.ui.launchReporting
 import dev.valonso.vyoo.util.ApplicationScope
+import dev.valonso.vyoo.util.UiText
 import dev.valonso.vyoo.util.launchLogged
 import dev.valonso.vyoo.util.runSuspendCatching
+import dev.valonso.vyoo.util.textOf
 import dev.valonso.vyoo.util.userMessage
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +57,7 @@ class SettingsViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     private val notices = UserMessages()
-    val messages: Flow<String> = notices.flow
+    val messages: Flow<UiText> = notices.flow
 
     init {
         launchReporting { measureStorage() }
@@ -71,7 +74,7 @@ class SettingsViewModel(
         if (shared.isNotEmpty()) {
             appScope.launchLogged {
                 runSuspendCatching { accounts.pushSettings(shared) }.onFailure { e ->
-                    notices.show("Saved on this device, but not on your account: ${e.userMessage("request failed")}")
+                    notices.show(textOf(R.string.saved_only_on_device, e.userMessage(R.string.request_failed_inline)))
                 }
             }
         }
@@ -79,12 +82,12 @@ class SettingsViewModel(
 
     fun switchServer(serverId: Long) = launchReporting {
         servers.switchServer(serverId)
-        notices.show("Switched active server")
+        notices.show(textOf(R.string.switched_active_server))
     }
 
     fun removeServer(serverId: Long) = launchReporting {
         servers.removeServer(serverId)
-        notices.show("Server removed")
+        notices.show(textOf(R.string.server_removed))
     }
 
     fun clearCache() = launchReporting {
@@ -93,13 +96,13 @@ class SettingsViewModel(
         withContext(Dispatchers.IO) { images.diskCache?.clear() }
         subtitleFonts.clear()
         measureStorage()
-        notices.show("Cache cleared")
+        notices.show(textOf(R.string.cache_cleared))
     }
 
     fun deleteAllDownloads() = launchReporting {
         downloads.deleteAll()
         measureStorage()
-        notices.show("All downloads deleted")
+        notices.show(textOf(R.string.all_downloads_deleted))
     }
 
     private suspend fun measureStorage() {

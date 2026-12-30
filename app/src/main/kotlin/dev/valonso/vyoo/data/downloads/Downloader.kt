@@ -1,5 +1,7 @@
 package dev.valonso.vyoo.data.downloads
 
+import android.content.Context
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.HttpMethod
 import dev.valonso.vyoo.data.api.KyooHttp
 import dev.valonso.vyoo.data.api.VideoApi
@@ -15,8 +17,10 @@ import dev.valonso.vyoo.data.model.SubtitleTrackInfo
 import dev.valonso.vyoo.data.model.VideoInfo
 import dev.valonso.vyoo.data.model.isAssOrSsa
 import dev.valonso.vyoo.data.prefs.DownloadQuality
+import dev.valonso.vyoo.util.UserException
 import dev.valonso.vyoo.util.mapConcurrently
 import dev.valonso.vyoo.util.runSuspendCatching
+import dev.valonso.vyoo.util.textOf
 import dev.zacsweers.metro.Inject
 import java.io.File
 import java.util.UUID
@@ -39,6 +43,7 @@ sealed interface DownloadStage {
  */
 @Inject
 class Downloader(
+    private val context: Context,
     private val downloads: DownloadDao,
     private val servers: ServerDao,
     private val http: KyooHttp,
@@ -50,7 +55,7 @@ class Downloader(
         thumbnailUrl: String?,
         onStage: suspend (DownloadStage) -> Unit,
     ) = withContext(Dispatchers.IO) {
-        val server = servers.getById(download.serverId) ?: error("Server no longer exists.")
+        val server = servers.getById(download.serverId) ?: throw UserException(textOf(R.string.server_no_longer_exists))
         val http = http.boundTo(server.toSession())
         val videos = VideoApi(http)
         val directory = files.directory(download.id).apply { mkdirs() }
@@ -148,7 +153,7 @@ class Downloader(
                 save(track.link.orEmpty(), File(directory, "sub_$index.$extension"))?.let { path ->
                     DownloadSubtitleEntity(
                         downloadId = downloadId,
-                        label = track.displayLabel(),
+                        label = track.displayLabel().resolve(context.resources),
                         language = track.language,
                         codec = track.codec,
                         extension = extension,

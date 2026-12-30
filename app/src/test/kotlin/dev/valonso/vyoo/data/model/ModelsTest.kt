@@ -1,6 +1,8 @@
 package dev.valonso.vyoo.data.model
 
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.KyooJson
+import dev.valonso.vyoo.english
 import dev.valonso.vyoo.ui.navigation.playLabel
 import java.time.ZoneId
 import java.util.Locale
@@ -12,7 +14,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class ModelsTest {
     @Test
     fun aCollectionPlaysItsFirstTitle() {
@@ -21,7 +26,7 @@ class ModelsTest {
                 "videos":[],"firstEntry":{"kind":"episode","id":"e","slug":"s-s1e1","videos":[{"id":"v","slug":"s-s1e1"}]}}}""",
         )
         assertEquals("s-s1e1", collection.playableVideoSlug())
-        assertEquals("Play Part One", collection.playLabel())
+        assertEquals("Play Part One", collection.playLabel().english)
         assertNull(collection.copy(firstShow = null).playableVideoSlug())
     }
 
@@ -87,7 +92,7 @@ class ModelsTest {
         """.trimIndent()
         val fv = KyooJson.decodeFromString<FullVideo>(fullVideoJson)
         assertEquals(615L, fv.progress?.resumeSeconds)
-        assertEquals("S1 E4", fv.entries.first().displayCode())
+        assertEquals("S1 E4", fv.entries.first().displayCode().english)
         assertEquals("ep-2", fv.next?.video)
 
         val authInfo = KyooJson.decodeFromString<ServerAuthInfo>("""{"publicUrl":"https://kyoo.local","allowGuests":true,"allowRegister":false,"oidc":{"authelia":{"name":"Authelia"}}}""",
@@ -104,7 +109,7 @@ class ModelsTest {
         val raw = """{"items":[{"kind":"special","id":"sp-1","slug":"ova-1","number":2,"name":"OVA"}],"next":"/api/news?after=abc"}"""
         val page = KyooJson.decodeFromString<Page<Entry>>(raw)
         assertEquals(1, page.items.size)
-        assertEquals("SP2", page.items.first().displayCode())
+        assertEquals("SP2", page.items.first().displayCode().english)
         assertEquals("/api/news?after=abc", page.next)
     }
 
@@ -128,17 +133,17 @@ class ModelsTest {
     @Test
     fun seasonDisplayNameStripsRedundantShowPrefix() {
         val repeated = Season(id = "s2", slug = "s2", seasonNumber = 2, name = "Cyberpunk: Edgerunners 2")
-        assertEquals("Season 2", repeated.displayName("Cyberpunk: Edgerunners"))
-        assertEquals("Cyberpunk: Edgerunners 2", repeated.displayName(null))
+        assertEquals("Season 2", repeated.displayName("Cyberpunk: Edgerunners").english)
+        assertEquals("Cyberpunk: Edgerunners 2", repeated.displayName(null).english)
 
         val namedArc = Season(id = "s3", slug = "s3", seasonNumber = 3, name = "Entertainment District Arc")
-        assertEquals("Entertainment District Arc", namedArc.displayName("Demon Slayer"))
+        assertEquals("Entertainment District Arc", namedArc.displayName("Demon Slayer").english)
 
         val specials = Season(id = "s0", slug = "s0", seasonNumber = 0, name = "Frieren Specials")
-        assertEquals("Specials", specials.displayName("Frieren"))
+        assertEquals("Specials", specials.displayName("Frieren").english)
 
-        assertEquals("Behind the scenes", Extra(id = "e1", slug = "x", kind = "behind-the-scene").kindLabel())
-        assertEquals("Bloopers", Extra(id = "e2", slug = "y", kind = "blooper").kindLabel())
+        assertEquals(R.string.behind_the_scenes, Extra(id = "e1", slug = "x", kind = "behind-the-scene").kindLabel())
+        assertEquals(R.string.bloopers, Extra(id = "e2", slug = "y", kind = "blooper").kindLabel())
     }
 
     @Test
@@ -184,7 +189,7 @@ class ModelsTest {
         )
         assertFalse(env.isStored)
         assertTrue(env.readOnly)
-        assertEquals("Defined via environment variables", env.origin)
+        assertEquals(R.string.defined_via_environment_variables, env.origin)
         assertEquals("myapp", ApiKey.sanitizeName("my-app 2"))
         assertNull(shortDate("0001-01-01T00:00:00Z"))
         // In the user's time zone and format.

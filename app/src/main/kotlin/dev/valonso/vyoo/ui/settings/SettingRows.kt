@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -24,8 +25,10 @@ import dev.valonso.vyoo.R
 import dev.valonso.vyoo.ui.components.GroupRow
 import dev.valonso.vyoo.ui.components.SelectionOption
 import dev.valonso.vyoo.ui.components.rememberHapticAction
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asString
 
 /** What every setting's row is made of: its name, a line about it, and its value or control at the end. */
 @Composable
@@ -98,16 +101,16 @@ internal fun <T> SettingChoiceRow(
     title: String,
     choices: List<T>,
     current: T,
-    label: (T) -> String,
+    label: (T) -> UiText,
     onOpenDialog: (SettingsDialog) -> Unit,
     onPick: (T) -> Unit,
     subtitle: String? = null,
-    choiceLabel: (T) -> String = label,
+    choiceLabel: (T) -> UiText = label,
 ) {
     SettingPickerRow(
         title = title,
         subtitle = subtitle,
-        value = label(current),
+        value = label(current).asString(),
         onClick = {
             val options = choices.map { choice ->
                 SelectionOption(choiceLabel(choice), selected = choice == current) { onPick(choice) }
@@ -128,7 +131,7 @@ internal fun SettingNumberRow(
 ) {
     SettingPickerRow(
         title = title,
-        value = spec.format(value),
+        value = spec.format(value).asString(),
         onClick = { onOpenDialog(SettingsDialog.Number(title, value, spec, onApply)) },
     )
 }
@@ -189,7 +192,7 @@ internal fun SettingToggleRow(
     ) {
         if (LocalIsTv.current) {
             Text(
-                text = if (checked) "On" else "Off",
+                text = stringResource(if (checked) R.string.switch_on else R.string.switch_off),
                 style = MaterialTheme.typography.labelLarge,
                 color = if (checked) VyooColors.AccentHover else VyooColors.TextMuted,
             )

@@ -14,7 +14,7 @@ import dev.valonso.vyoo.data.prefs.LanguagePreference
 
 /** Tells the player which audio, subtitle and video tracks to play. */
 @OptIn(UnstableApi::class)
-internal class TrackSelection(context: Context) {
+internal class TrackSelection(private val context: Context) {
     val selector = DefaultTrackSelector(context)
 
     val subtitlesDisabled: Boolean get() = C.TRACK_TYPE_TEXT in selector.parameters.disabledTrackTypes
@@ -58,7 +58,7 @@ internal class TrackSelection(context: Context) {
             settings.preferredAudioLanguage == LanguagePreference.ORIGINAL -> originalLanguage
             else -> settings.preferredAudioLanguage.ifCode()
         }
-        preferredTrack(tracks.audioTracks(), language, remembered?.preferredAudioLabel, sameVideoTrackId) {
+        preferredTrack(tracks.audioTracks(context.resources), language, remembered?.preferredAudioLabel, sameVideoTrackId) {
             tracks.formatOf(it)?.label
         }?.let { selectAudio(tracks, it) }
     }
@@ -72,7 +72,7 @@ internal class TrackSelection(context: Context) {
         val hasRemembered = remembered?.preferredSubtitleLanguage != null || remembered?.preferredSubtitleLabel != null
         val language =
             if (hasRemembered) remembered.preferredSubtitleLanguage else settings.preferredSubtitleLanguage.ifCode()
-        val track = preferredTrack(tracks.subtitleTracks(), language, remembered?.preferredSubtitleLabel) {
+        val track = preferredTrack(tracks.subtitleTracks(context.resources), language, remembered?.preferredSubtitleLabel) {
             tracks.formatOf(it)?.label
         }
         // Without a match, the player goes by the default and forced flags in the file.

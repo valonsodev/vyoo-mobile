@@ -1,6 +1,7 @@
 package dev.valonso.vyoo.player.ui
 
 import android.view.HapticFeedbackConstants
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -8,20 +9,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import dev.valonso.vyoo.player.VyooPlayerController
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.player.PlayerUiState
+import dev.valonso.vyoo.player.VyooPlayerController
 import dev.valonso.vyoo.ui.components.rememberHapticAction
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.textOf
 import kotlinx.coroutines.CoroutineScope
 
 /** The menus of the player. */
-internal enum class PlayerPanel(val title: String) {
-    AUDIO("Audio"),
-    SUBTITLES("Subtitles"),
-    SUBTITLE_STYLE("Subtitle style"),
-    QUALITY("Quality"),
-    CHAPTERS("Chapters"),
-    SPEED("Playback speed"),
-    EPISODES("Episodes"),
+internal enum class PlayerPanel(@param:StringRes val title: Int) {
+    AUDIO(R.string.audio),
+    SUBTITLES(R.string.subtitles),
+    SUBTITLE_STYLE(R.string.subtitle_style),
+    QUALITY(R.string.quality),
+    CHAPTERS(R.string.chapters),
+    SPEED(R.string.playback_speed),
+    EPISODES(R.string.episodes),
 }
 
 /** What the player screen is doing besides playing: its HUD, menus, and gestures under way. */
@@ -44,7 +48,7 @@ internal class PlayerScreenState(
     var usedKey: Int? = null
 
     /** Feedback for a gesture over the video: brightness, volume, or the speed being held. */
-    var gestureNotice by mutableStateOf<String?>(null)
+    var gestureNotice by mutableStateOf<UiText?>(null)
 
     /** Scrubs with left and right while the HUD is hidden. */
     val hiddenHudScrubber = RemoteScrubber(
@@ -141,7 +145,7 @@ internal class PlayerScreenState(
         haptic(HapticFeedbackConstants.LONG_PRESS)
         val speed = player.state.value.settings.holdSpeed
         speedHold.start(speed)
-        gestureNotice = "${formatSpeedShort(speed)} speed"
+        gestureNotice = textOf(R.string.speed_notice, formatSpeedShort(speed))
     }
 
     fun endSpeedHold() {

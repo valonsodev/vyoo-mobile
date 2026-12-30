@@ -26,7 +26,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.ui.theme.VyooColors
 
 /** The seek bar to touch. Once [minimal], it only shows the progress. */
@@ -65,7 +67,7 @@ internal fun PhoneSeekBar(
         modifier = Modifier
             .fillMaxWidth()
             .height(if (minimal) 14.dp else 28.dp)
-            .seekBarSemantics(positionMs, durationMs, screen::seekTo)
+            .seekBarSemantics(stringResource(R.string.seek_bar), positionMs, durationMs, screen::seekTo)
             .then(if (minimal) Modifier else Modifier.pointerInput(screen) { detectBarScrub(screen) }),
         contentAlignment = Alignment.Center,
     ) {

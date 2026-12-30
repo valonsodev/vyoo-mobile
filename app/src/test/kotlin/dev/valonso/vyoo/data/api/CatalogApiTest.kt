@@ -1,5 +1,6 @@
 package dev.valonso.vyoo.data.api
 
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.TestServer
 import dev.valonso.vyoo.TestSession
 import dev.valonso.vyoo.bodyText
@@ -102,7 +103,7 @@ class CatalogApiTest {
         assertTrue(api.personRoles("hayao-miyazaki").isEmpty())
         assertEquals("Name", api.studio("ghibli").name)
         assertTrue(api.studioShows("ghibli", LibrarySort.TOP_RATED, LibraryKindFilter.MOVIES).items.isEmpty())
-        assertEquals("Behind the scenes", api.extras("a/b").single().kindLabel())
+        assertEquals(R.string.behind_the_scenes, api.extras("a/b").single().kindLabel())
         assertEquals(
             listOf(
                 "/sub/api/staff/hayao-miyazaki",

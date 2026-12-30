@@ -1,5 +1,6 @@
 package dev.valonso.vyoo.data.api
 
+import dev.valonso.vyoo.util.UserException
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,12 +17,12 @@ class KyooUrlTest {
         assertEquals("http://kyoo.lan/sub", KyooUrl.normalizeServerUrl("kyoo.lan/sub/"))
     }
 
-    @Test(expected = IllegalArgumentException::class)
+    @Test(expected = UserException::class)
     fun normalizeServerUrl_rejectsEmbeddedCredentials() {
         KyooUrl.normalizeServerUrl("https://user:pass@kyoo.example.com")
     }
 
-    @Test(expected = IllegalArgumentException::class)
+    @Test(expected = UserException::class)
     fun normalizeServerUrl_rejectsNonHttpScheme() {
         KyooUrl.normalizeServerUrl("ftp://kyoo.example.com")
     }

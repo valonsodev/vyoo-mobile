@@ -32,6 +32,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.valonso.vyoo.R
@@ -81,7 +82,7 @@ internal fun TvStepDial(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         StepHint(focused, canDecrease) {
-            StepArrow(R.drawable.ic_chevron_left, "Decrease", focused)
+            StepArrow(R.drawable.ic_chevron_left, stringResource(R.string.decrease), focused)
             StepSize("−$stepLabel")
         }
         Text(
@@ -91,7 +92,7 @@ internal fun TvStepDial(
         )
         StepHint(focused, canIncrease) {
             StepSize("+$stepLabel")
-            StepArrow(R.drawable.ic_chevron_right, "Increase", focused)
+            StepArrow(R.drawable.ic_chevron_right, stringResource(R.string.increase), focused)
         }
     }
 }

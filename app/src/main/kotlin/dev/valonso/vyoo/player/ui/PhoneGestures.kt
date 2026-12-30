@@ -17,10 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
+import dev.valonso.vyoo.util.textOf
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -39,13 +42,14 @@ internal fun PhoneGestureOverlay(screen: PlayerScreenState, enabled: Boolean) {
             window = (context as? Activity)?.window,
         )
     }
+    val toggleLabel = stringResource(R.string.show_or_hide_the_controls)
     Box(
         modifier = Modifier
             .fillMaxSize()
             // Leaves the edges to the system's own gestures.
             .windowInsetsPadding(WindowInsets.systemGestures.union(WindowInsets(24.dp, 24.dp, 24.dp, 24.dp)))
             .semantics {
-                onClick(label = "Show or hide the controls") {
+                onClick(label = toggleLabel) {
                     screen.hud.toggle()
                     true
                 }
@@ -151,7 +155,7 @@ private class VideoDrag(
 
     private fun setBrightness(brightness: Float) {
         window?.let { it.attributes = it.attributes.apply { screenBrightness = brightness } }
-        screen.gestureNotice = "Brightness ${(brightness * 100).roundToInt()}%"
+        screen.gestureNotice = textOf(R.string.brightness_notice, (brightness * 100).roundToInt())
     }
 
     private fun setVolume(volume: Int) {
@@ -159,7 +163,7 @@ private class VideoDrag(
         if (volume == lastVolume) return
         lastVolume = volume
         audio.setStreamVolume(AudioManager.STREAM_MUSIC, volume, 0)
-        screen.gestureNotice = "Volume ${(volume * 100f / maxVolume).roundToInt()}%"
+        screen.gestureNotice = textOf(R.string.volume_notice, (volume * 100f / maxVolume).roundToInt())
     }
 
     private companion object {

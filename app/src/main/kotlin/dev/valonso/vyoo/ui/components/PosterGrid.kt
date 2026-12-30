@@ -25,14 +25,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.Show
 import dev.valonso.vyoo.ui.LocalArtwork
 import dev.valonso.vyoo.ui.Paged
 import dev.valonso.vyoo.ui.PagedList
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.asString
 
 /** Space between a page's content and the sides of the screen. */
 val pagePadding: Dp
@@ -101,9 +104,9 @@ fun LazyGridScope.pagingFooter(paged: Paged<*>, onRetry: () -> Unit) {
     } else if (paged.error != null) {
         fullWidthItem("load_error") {
             StateMessagePanel(
-                title = "Could not load more titles",
-                body = paged.error,
-                actionLabel = "Retry",
+                title = stringResource(R.string.could_not_load_more_titles),
+                body = paged.error.asString(),
+                actionLabel = stringResource(R.string.retry),
                 onAction = onRetry,
             )
         }

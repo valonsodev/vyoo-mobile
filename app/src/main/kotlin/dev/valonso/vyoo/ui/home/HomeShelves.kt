@@ -7,8 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.ImageQuality
 import dev.valonso.vyoo.data.model.Entry
 import dev.valonso.vyoo.data.model.Show
@@ -18,7 +20,10 @@ import dev.valonso.vyoo.ui.components.ArtworkCard
 import dev.valonso.vyoo.ui.components.DownloadedBadge
 import dev.valonso.vyoo.ui.components.WIDE_RATIO
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asString
 import dev.valonso.vyoo.util.formatRuntimeMinutes
+import dev.valonso.vyoo.util.joinText
 
 /** Phones show these cards small enough for the lowest quality. */
 private val shelfThumbnailQuality: ImageQuality
@@ -36,8 +41,8 @@ internal fun ShelfEntryCard(
     onMore: () -> Unit,
     modifier: Modifier = Modifier,
 ) = ArtworkCard(
-    title = entry.show?.name ?: entry.displayTitle(),
-    subtitle = entry.shelfDetail(),
+    title = entry.show?.name ?: entry.displayTitle().asString(),
+    subtitle = entry.shelfDetail()?.asString(),
     imageUrl = LocalArtwork.current.thumbnail(entry, shelfThumbnailQuality),
     aspectRatio = WIDE_RATIO,
     onClick = onClick,
@@ -49,13 +54,13 @@ internal fun ShelfEntryCard(
 }
 
 /** Which episode it is, and how much is left of it or how long it is. */
-internal fun Entry.shelfDetail(): String =
-    listOfNotNull(displayCode(), timeLeftLabel() ?: formatRuntimeMinutes(runtime)).joinToString(", ")
+internal fun Entry.shelfDetail(): UiText? =
+    listOfNotNull(displayCode(), timeLeftLabel() ?: formatRuntimeMinutes(runtime)).joinText(", ")
 
 /** Several new episodes of [show], as one card. */
 @Composable
 internal fun NewEpisodesCard(show: Show, episodeCount: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val label = "$episodeCount new episodes"
+    val label = pluralStringResource(R.plurals.new_episode_count, episodeCount, episodeCount)
     ArtworkCard(
         title = show.name,
         subtitle = label,

@@ -2,6 +2,7 @@ package dev.valonso.vyoo.ui.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.CatalogApi
 import dev.valonso.vyoo.data.model.Entry
 import dev.valonso.vyoo.data.repo.ContentSources
@@ -23,7 +24,7 @@ class HistoryViewModel(
     private val pager = Pager<Entry>(
         scope = viewModelScope,
         key = { it.id to it.progress?.playedDate },
-        errorMessage = "Could not load watch history.",
+        errorMessage = R.string.could_not_load_watch_history,
         fetch = catalog::history,
     )
     val entries: PagedList<Entry> = pager

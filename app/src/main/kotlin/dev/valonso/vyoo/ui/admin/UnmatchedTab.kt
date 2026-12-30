@@ -19,6 +19,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,6 +32,8 @@ import dev.valonso.vyoo.data.model.UnmatchedVideo
 import dev.valonso.vyoo.ui.components.AdaptiveActionButton
 import dev.valonso.vyoo.ui.components.GroupRow
 import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asString
 
 @Composable
 internal fun UnmatchedTab(
@@ -43,7 +47,7 @@ internal fun UnmatchedTab(
     val folders = remember(videos.items) { groupUnmatchedByFolder(videos.items) }
     val canMatch = state.can(KyooPermission.SCANNER_ADD)
     val emptyMessage =
-        if (state.unmatchedQuery.isBlank()) "All videos are matched." else "No unmatched file matches your search."
+        if (state.unmatchedQuery.isBlank()) R.string.all_videos_are_matched else R.string.no_unmatched_file_matches_your_search
     LazyColumn(modifier, contentPadding = contentPadding) {
         item(key = "tools") {
             UnmatchedTools(
@@ -78,13 +82,13 @@ private fun UnmatchedTools(
     rescanning: Boolean,
     onRescan: () -> Unit,
     onAddTitle: (() -> Unit)?,
-    scanSummary: String,
+    scanSummary: UiText?,
 ) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            label = { Text("Search video files") },
+            label = { Text(stringResource(R.string.search_video_files)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -94,7 +98,7 @@ private fun UnmatchedTools(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AdaptiveActionButton(
-                text = if (rescanning) "Starting scan…" else "Rescan library",
+                text = stringResource(if (rescanning) R.string.starting_scan else R.string.rescan_library),
                 onClick = onRescan,
                 icon = R.drawable.ic_refresh,
                 primary = false,
@@ -102,14 +106,14 @@ private fun UnmatchedTools(
             )
             if (onAddTitle != null) {
                 AdaptiveActionButton(
-                    text = "Add a title",
+                    text = stringResource(R.string.add_a_title),
                     onClick = onAddTitle,
                     icon = R.drawable.ic_add,
                     primary = false,
                 )
             }
         }
-        if (scanSummary.isNotEmpty()) DetailText(scanSummary)
+        if (scanSummary != null) DetailText(scanSummary.asString())
     }
 }
 
@@ -126,11 +130,11 @@ internal fun groupUnmatchedByFolder(videos: List<UnmatchedVideo>): List<Unmatche
 
 /**
  * Returns `(title, parentPath)` for a folder: last two segments minus provider ids (` [tvdbid-...]`)
- * as the heading, and the segments above them as the secondary path.
+ * as the heading, and the segments above them as the secondary path. Null for the root.
  */
-internal fun formatUnmatchedFolderLabel(path: String): Pair<String, String> {
+internal fun formatUnmatchedFolderLabel(path: String): Pair<String, String>? {
     val parts = path.split('/').filter { it.isNotEmpty() }
-    if (parts.isEmpty()) return "Root" to ""
+    if (parts.isEmpty()) return null
     val split = (parts.size - 2).coerceAtLeast(0)
     val shown = parts.drop(split).map { it.substringBefore(" [").trim() }
     val above = if (split > 0) "/" + parts.take(split).joinToString("/") else ""
@@ -162,8 +166,8 @@ internal fun formatUnmatchedFileLabel(path: String): String {
 
 @Composable
 private fun UnmatchedFolderHeader(folder: UnmatchedFolder) {
-    val (name, above) = formatUnmatchedFolderLabel(folder.path)
-    val countLabel = if (folder.videos.size == 1) "1 file" else "${folder.videos.size} files"
+    val (name, above) = formatUnmatchedFolderLabel(folder.path) ?: (stringResource(R.string.root) to "")
+    val countLabel = pluralStringResource(R.plurals.file_count, folder.videos.size, folder.videos.size)
     Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
         HorizontalDivider(
             modifier = Modifier.padding(horizontal = 16.dp),
@@ -206,8 +210,8 @@ private fun UnmatchedRow(video: UnmatchedVideo, scan: ScanRequest?, onClick: () 
     val guess = video.guess
     val meta = listOfNotNull(
         guess.title.takeIf { it.isNotBlank() },
-        guess.episodesLabel().takeIf { it.isNotBlank() } ?: guess.kind?.takeIf { it == "movie" },
-        video.version?.takeIf { it > 1 }?.let { "version $it" },
+        guess.episodesLabel().takeIf { it.isNotBlank() } ?: if (guess.kind == "movie") stringResource(R.string.guessed_movie) else null,
+        video.version?.takeIf { it > 1 }?.let { stringResource(R.string.file_version, it) },
     ).joinToString(", ")
     GroupRow(onClick = onClick) {
         Column(
@@ -222,9 +226,9 @@ private fun UnmatchedRow(video: UnmatchedVideo, scan: ScanRequest?, onClick: () 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (meta.isNotEmpty()) DetailText(meta, Modifier.weight(1f, fill = false))
                 when (scan?.status) {
-                    ScanStatus.RUNNING -> Tag("Scanning", VyooColors.AccentHover)
-                    ScanStatus.FAILED -> Tag("Failed", MaterialTheme.colorScheme.error)
-                    ScanStatus.PENDING -> Tag("Pending", MaterialTheme.colorScheme.onSurfaceVariant)
+                    ScanStatus.RUNNING -> Tag(stringResource(R.string.scanning), VyooColors.AccentHover)
+                    ScanStatus.FAILED -> Tag(stringResource(R.string.failed), MaterialTheme.colorScheme.error)
+                    ScanStatus.PENDING -> Tag(stringResource(R.string.pending), MaterialTheme.colorScheme.onSurfaceVariant)
                     null -> Unit
                 }
             }

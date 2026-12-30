@@ -1,16 +1,20 @@
 package dev.valonso.vyoo.player
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.layout.ContentScale
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.ChapterInfo
 import dev.valonso.vyoo.data.model.Season
 import dev.valonso.vyoo.data.prefs.AppSettings
 import dev.valonso.vyoo.data.prefs.StreamQualityPreference
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asText
 import kotlin.math.round
 
-enum class VideoAspectMode(val label: String, val contentScale: ContentScale) {
-    FIT("Fit", ContentScale.Fit),
-    ZOOM("Fill (Crop)", ContentScale.Crop),
-    STRETCH("Stretch", ContentScale.FillBounds),
+enum class VideoAspectMode(@param:StringRes val label: Int, val contentScale: ContentScale) {
+    FIT(R.string.fit, ContentScale.Fit),
+    ZOOM(R.string.fill_crop, ContentScale.Crop),
+    STRETCH(R.string.stretch, ContentScale.FillBounds),
 }
 
 /** An audio or subtitle track of the media playing. The indices locate it in the player's track groups. */
@@ -27,15 +31,15 @@ data class SelectableTrack(
 /** The button offered over a chapter that can be skipped. */
 data class SkipPrompt(
     val chapterIndex: Int,
-    val label: String,
+    @param:StringRes val label: Int,
     val targetPositionMs: Long,
     val advancesToNextEpisode: Boolean,
 )
 
 /** The episode to play after this one. */
 data class UpNextState(
-    val title: String,
-    val subtitle: String?,
+    val title: UiText,
+    val subtitle: UiText?,
     /** Until it starts by itself; null when autoplay is off. */
     val secondsRemaining: Int?,
     /** A URL or a file. */
@@ -48,9 +52,9 @@ data class UpNextState(
 data class PlayerEpisode(
     val videoSlug: String,
     val downloadId: Long?,
-    val title: String,
+    val title: UiText,
     /** Whether it was watched, or how long it is. */
-    val detail: String?,
+    val detail: UiText?,
     /** A URL or a file. */
     val thumbnail: Any?,
     /** How much of it was watched, from 0 to 1. */
@@ -66,7 +70,7 @@ data class PlayerEpisodes(
     val seasonNumber: Int? = null,
     val episodes: List<PlayerEpisode> = emptyList(),
     val isLoading: Boolean = true,
-    val error: String? = null,
+    val error: UiText? = null,
 )
 
 /**
@@ -80,10 +84,10 @@ data class PlaybackProgress(
 
 data class PlayerUiState(
     val isLoading: Boolean = true,
-    val errorMessage: String? = null,
-    val noticeMessage: String? = null,
-    val title: String = "",
-    val subtitle: String? = null,
+    val errorMessage: UiText? = null,
+    val noticeMessage: UiText? = null,
+    val title: UiText = "".asText(),
+    val subtitle: UiText? = null,
     val isOffline: Boolean = false,
     val isPlaying: Boolean = false,
     val playWhenReady: Boolean = true,

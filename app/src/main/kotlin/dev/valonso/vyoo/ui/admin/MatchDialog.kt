@@ -1,5 +1,6 @@
 package dev.valonso.vyoo.ui.admin
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,7 +20,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.GuessedEpisode
 import dev.valonso.vyoo.data.model.MatchCandidate
 import dev.valonso.vyoo.data.model.ShowKind
@@ -31,13 +34,15 @@ import dev.valonso.vyoo.ui.components.DialogSearchField
 import dev.valonso.vyoo.ui.components.ListDialog
 import dev.valonso.vyoo.ui.components.ListDialogRow
 import dev.valonso.vyoo.ui.components.produceQuery
+import dev.valonso.vyoo.util.asString
+import dev.valonso.vyoo.util.userMessage
 import kotlinx.coroutines.delay
 
 /** Where to search: among titles of [kind] at the metadata providers, or in the library without one. */
-private enum class MatchSource(val label: String, val kind: ShowKind?) {
-    LIBRARY("Library", null),
-    MOVIE("Movie", ShowKind.MOVIE),
-    SERIE("Series", ShowKind.SERIE),
+private enum class MatchSource(@param:StringRes val label: Int, val kind: ShowKind?) {
+    LIBRARY(R.string.library, null),
+    MOVIE(R.string.movie, ShowKind.MOVIE),
+    SERIE(R.string.series, ShowKind.SERIE),
 }
 
 private val UnmatchedVideo.fileName: String get() = path.substringAfterLast('/')
@@ -70,7 +75,7 @@ internal fun MatchDialog(
             showName = candidate.show.name,
             guess = video?.guess?.episodes?.firstOrNull { it.episode != null },
             busy = state.edit.busy,
-            error = state.edit.error,
+            error = state.edit.error?.asString(),
             onConfirm = { episode -> if (video != null) viewModel.link(video, candidate, listOf(episode)) },
             onDismiss = unpick,
         )
@@ -78,7 +83,7 @@ internal fun MatchDialog(
             candidate = candidate,
             video = video,
             busy = state.edit.busy,
-            error = state.edit.error,
+            error = state.edit.error?.asString(),
             onConfirm = { viewModel.add(video, candidate) },
             onDismiss = unpick,
         )
@@ -129,10 +134,10 @@ private fun MatchSearchDialog(
         if (source.kind == null) viewModel.searchLibrary(term) else viewModel.searchProviders(source.kind, term)
     }
     ListDialog(
-        title = if (video == null) "Add a title" else "Match ${video.fileName}",
+        title = if (video == null) stringResource(R.string.add_a_title) else stringResource(R.string.match_file, video.fileName),
         onDismiss = onDismiss,
         busy = state.edit.busy,
-        error = state.edit.error ?: results?.exceptionOrNull()?.message,
+        error = (state.edit.error ?: results?.exceptionOrNull()?.userMessage(R.string.something_went_wrong))?.asString(),
     ) {
         if (video != null) item { DialogMessage(video.path) }
         item {
@@ -141,13 +146,13 @@ private fun MatchSearchDialog(
             SourcePicker(sources, source, onSourceChange)
         }
         item {
-            val label = if (source == MatchSource.LIBRARY) "Search your library" else "Search metadata providers"
+            val label = stringResource(if (source == MatchSource.LIBRARY) R.string.search_your_library else R.string.search_metadata_providers)
             DialogSearchField(query, onQueryChange, label)
         }
         if (term.isEmpty()) return@ListDialog
         if (results == null) item { CircularProgressIndicator(Modifier.padding(16.dp)) }
         val candidates = results?.getOrNull() ?: return@ListDialog
-        if (candidates.isEmpty()) item { DialogMessage("No results.") }
+        if (candidates.isEmpty()) item { DialogMessage(stringResource(R.string.no_results)) }
         items(candidates) { candidate -> CandidateRow(candidate, onClick = { onPick(candidate) }) }
     }
 }
@@ -160,7 +165,7 @@ private fun SourcePicker(sources: List<MatchSource>, selected: MatchSource, onSe
                 selected = source == selected,
                 onClick = { onSelect(source) },
                 shape = SegmentedButtonDefaults.itemShape(index, sources.size),
-            ) { Text(source.label, maxLines = 1) }
+            ) { Text(stringResource(source.label), maxLines = 1) }
         }
     }
 }
@@ -170,7 +175,7 @@ private fun CandidateRow(candidate: MatchCandidate, onClick: () -> Unit) {
     when (candidate) {
         is MatchCandidate.InLibrary -> {
             val show = candidate.show
-            val kind = if (show.isMovie) "Movie" else "Series"
+            val kind = stringResource(if (show.isMovie) R.string.movie else R.string.series)
             ListDialogRow(show.name, onClick, detail = listOfNotNull(kind, show.yearLabel()).joinToString(", "))
         }
         is MatchCandidate.FromProvider ->
@@ -194,13 +199,13 @@ private fun EpisodeDialog(
     val episodeNumber = episode.toIntOrNull()?.takeIf { it > 0 }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Match an episode of $showName") },
+        title = { Text(stringResource(R.string.match_an_episode_of, showName)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DialogSearchField(season, { season = it.filter(Char::isDigit) }, "Season")
-                DialogSearchField(episode, { episode = it.filter(Char::isDigit) }, "Episode")
+                DialogSearchField(season, { season = it.filter(Char::isDigit) }, stringResource(R.string.season))
+                DialogSearchField(episode, { episode = it.filter(Char::isDigit) }, stringResource(R.string.episode))
                 Text(
-                    "Use season 0 for specials. Leave the season blank if episodes are numbered across the whole series.",
+                    stringResource(R.string.use_season_0_for_specials_leave_the),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -208,13 +213,19 @@ private fun EpisodeDialog(
         },
         confirmButton = {
             AdaptiveDialogButton(
-                "Match",
+                stringResource(R.string.match),
                 onClick = { onConfirm(GuessedEpisode(seasonNumber, episodeNumber)) },
                 enabled = !busy && episodeNumber != null && (season.isBlank() || seasonNumber != null),
             )
         },
         dismissButton = {
-            AdaptiveDialogButton("Cancel", onDismiss, enabled = !busy, primary = false, initialFocus = true)
+            AdaptiveDialogButton(
+                stringResource(R.string.cancel),
+                onDismiss,
+                enabled = !busy,
+                primary = false,
+                initialFocus = true,
+            )
         },
     )
 }
@@ -231,13 +242,13 @@ private fun AddTitleDialog(
 ) {
     val name = candidate.match.name + candidate.match.year?.let { " ($it)" }.orEmpty()
     ConfirmDialog(
-        title = "Add $name?",
+        title = stringResource(R.string.add_question, name),
         description = if (video == null) {
-            "The scanner adds it to your library."
+            stringResource(R.string.scanner_adds)
         } else {
-            "The scanner adds it to your library and links ${video.fileName} to it."
+            stringResource(R.string.scanner_adds_and_links, video.fileName)
         },
-        action = "Add",
+        action = stringResource(R.string.add),
         destructive = false,
         onConfirm = onConfirm,
         onDismiss = onDismiss,

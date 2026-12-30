@@ -1,6 +1,7 @@
 package dev.valonso.vyoo.ui.downloads
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,6 +42,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,7 +57,10 @@ import dev.valonso.vyoo.ui.components.ConfirmDialog
 import dev.valonso.vyoo.ui.components.HairlineProgressBar
 import dev.valonso.vyoo.ui.components.MoreButton
 import dev.valonso.vyoo.ui.components.pagePadding
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asString
 import dev.valonso.vyoo.util.formatBytes
+import dev.valonso.vyoo.util.textOf
 
 /** What can be done with a download. */
 internal class DownloadRowActions(
@@ -122,13 +128,13 @@ internal fun PhoneDownloads(
             )
         }
         if (groups.pending.isNotEmpty()) {
-            sectionTitle("In progress")
+            sectionTitle(R.string.downloads_in_progress)
             items(groups.pending, key = { it.id }) { download ->
                 Pickable(picked, setOf(download.id), page::togglePicked) { onPick -> PendingRow(download, actions, onPick) }
             }
         }
         if (groups.finished.isNotEmpty()) {
-            sectionTitle("On this device")
+            sectionTitle(R.string.on_this_device)
             groups.finished.forEach { title -> downloadedTitle(title, page, picked, actions) }
         }
     }
@@ -136,9 +142,9 @@ internal fun PhoneDownloads(
     if (isConfirming && !picked.isNullOrEmpty()) {
         val count = picked.size
         ConfirmDialog(
-            title = if (count == 1) "Remove this download?" else "Remove $count downloads?",
-            description = "They will be removed from this device, and will still be available on the server.",
-            action = "Remove",
+            title = pluralStringResource(R.plurals.remove_downloads_title, count, count),
+            description = stringResource(R.string.they_will_be_removed_from_this_device),
+            action = stringResource(R.string.remove),
             onConfirm = {
                 onRemoveAll(picked)
                 isConfirming = false
@@ -149,9 +155,9 @@ internal fun PhoneDownloads(
     }
 }
 
-private fun LazyListScope.sectionTitle(text: String) = item(text) {
+private fun LazyListScope.sectionTitle(@StringRes title: Int) = item("section_$title") {
     Text(
-        text = text,
+        text = stringResource(title),
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = pagePadding, end = pagePadding, top = 18.dp, bottom = 4.dp),
@@ -200,21 +206,26 @@ private fun Header(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = when (pickedCount) {
-                    null -> "Downloads"
-                    0 -> "Select downloads"
-                    else -> "$pickedCount selected"
+                    null -> stringResource(R.string.downloads)
+                    0 -> stringResource(R.string.select_downloads)
+                    else -> pluralStringResource(R.plurals.selected_count, pickedCount, pickedCount)
                 },
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f),
             )
             if (pickedCount == null) {
-                AdaptiveChip("Edit", selected = false, onClick = onEdit)
+                AdaptiveChip(stringResource(R.string.edit), selected = false, onClick = onEdit)
             } else {
                 if (pickedCount > 0) {
-                    AdaptiveChip("Remove", selected = false, trailingIcon = R.drawable.ic_delete, onClick = onRemove)
+                    AdaptiveChip(
+                        stringResource(R.string.remove),
+                        selected = false,
+                        trailingIcon = R.drawable.ic_delete,
+                        onClick = onRemove,
+                    )
                 }
-                AdaptiveChip("Done", selected = false, onClick = onDone)
+                AdaptiveChip(stringResource(R.string.done), selected = false, onClick = onDone)
             }
         }
         StorageBar(usedBytes, storage)
@@ -241,7 +252,7 @@ internal fun StorageBar(usedBytes: Long, storage: StorageSpace?) {
             Text("Vyoo ${formatBytes(usedBytes)}", style = MaterialTheme.typography.bodySmall, color = colors.primary)
             if (storage != null) {
                 Text(
-                    text = "${formatBytes(storage.freeBytes)} free",
+                    text = stringResource(R.string.free_space, formatBytes(storage.freeBytes)),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
@@ -285,17 +296,17 @@ private fun PendingRow(download: DownloadEntity, actions: DownloadRowActions, on
     ArtworkRow(
         download = download,
         title = download.showName,
-        detail = download.episodeTitle(withSeason = true).takeIf { download.isEpisode },
+        detail = (download.episodeTitle(withSeason = true).takeIf { download.isEpisode })?.asString(),
         onClick = onPick ?: { actions.onRetry(download) },
         isClickable = hasFailed || onPick != null,
         trailing = {
             if (onPick == null) {
                 RowMenu(download.title) {
-                    if (hasFailed) add(MenuItem("Retry", R.drawable.ic_refresh) { actions.onRetry(download) })
+                    if (hasFailed) add(MenuItem(textOf(R.string.retry), R.drawable.ic_refresh) { actions.onRetry(download) })
                     if (hasFailed) {
-                        add(MenuItem("Remove download", R.drawable.ic_delete) { actions.onRemove(download) })
+                        add(MenuItem(textOf(R.string.remove_download), R.drawable.ic_delete) { actions.onRemove(download) })
                     } else {
-                        add(MenuItem("Cancel download", R.drawable.ic_close) { actions.onCancel(download) })
+                        add(MenuItem(textOf(R.string.cancel_download), R.drawable.ic_close) { actions.onCancel(download) })
                     }
                 }
             }
@@ -305,7 +316,7 @@ private fun PendingRow(download: DownloadEntity, actions: DownloadRowActions, on
             HairlineProgressBar(download.progressFraction, Modifier.padding(vertical = 3.dp))
         }
         Text(
-            text = download.statusText(),
+            text = download.statusText().asString(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.run { if (hasFailed) error else onSurfaceVariant },
             maxLines = 2,
@@ -318,19 +329,19 @@ private fun PendingRow(download: DownloadEntity, actions: DownloadRowActions, on
 private fun MovieRow(download: DownloadEntity, actions: DownloadRowActions, onPick: (() -> Unit)?) = ArtworkRow(
     download = download,
     title = download.title,
-    detail = download.finishedDetail(),
+    detail = download.finishedDetail().asString(),
     onClick = onPick ?: { actions.onPlay(download) },
     trailing = { if (onPick == null) FinishedMenu(download, actions) },
 )
 
 @Composable
 private fun SeriesRow(title: DownloadedTitle, isExpanded: Boolean, onExpand: () -> Unit, onPick: (() -> Unit)?) {
-    val expandLabel = if (isExpanded) "Hide episodes" else "Show episodes"
+    val expandLabel = stringResource(if (isExpanded) R.string.hide_episodes else R.string.show_episodes)
     val turn by animateFloatAsState(if (isExpanded) 180f else 0f, label = "seriesChevron")
     ArtworkRow(
         download = title.downloads.first(),
         title = title.name,
-        detail = "${title.countLabel()}, ${formatBytes(title.totalBytes)}",
+        detail = title.detail().asString(),
         onClick = onPick ?: onExpand,
         clickLabel = expandLabel.takeIf { onPick == null },
         // It is about the episode in the artwork, not the series.
@@ -354,14 +365,17 @@ private fun EpisodeRow(download: DownloadEntity, withSeason: Boolean, actions: D
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = "Play".takeIf { onPick == null }, onClick = onPick ?: { actions.onPlay(download) })
+            .clickable(
+                onClickLabel = stringResource(R.string.play).takeIf { onPick == null },
+                onClick = onPick ?: { actions.onPlay(download) },
+            )
             .padding(start = pagePadding + 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            RowTitle(download.episodeTitle(withSeason), isSmall = true)
-            RowDetail(download.finishedDetail())
+            RowTitle(download.episodeTitle(withSeason).asString(), isSmall = true)
+            RowDetail(download.finishedDetail().asString())
         }
         if (onPick == null) {
             Icon(
@@ -429,20 +443,20 @@ private fun RowDetail(text: String) = Text(
 
 @Composable
 private fun FinishedMenu(download: DownloadEntity, actions: DownloadRowActions) = RowMenu(download.title) {
-    add(MenuItem("Remove download", R.drawable.ic_delete) { actions.onRemove(download) })
+    add(MenuItem(textOf(R.string.remove_download), R.drawable.ic_delete) { actions.onRemove(download) })
 }
 
-private class MenuItem(val label: String, val icon: Int, val onClick: () -> Unit)
+private class MenuItem(val label: UiText, val icon: Int, val onClick: () -> Unit)
 
 @Composable
 private fun RowMenu(name: String, items: MutableList<MenuItem>.() -> Unit) {
     var isOpen by remember { mutableStateOf(false) }
     Box {
-        MoreButton("Options for $name", onClick = { isOpen = true })
+        MoreButton(stringResource(R.string.options_for, name), onClick = { isOpen = true })
         DropdownMenu(isOpen, onDismissRequest = { isOpen = false }) {
             buildList(items).forEach { item ->
                 DropdownMenuItem(
-                    text = { Text(item.label) },
+                    text = { Text(item.label.asString()) },
                     leadingIcon = { Icon(painterResource(item.icon), contentDescription = null) },
                     onClick = {
                         isOpen = false

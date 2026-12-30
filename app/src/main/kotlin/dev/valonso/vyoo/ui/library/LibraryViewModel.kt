@@ -2,6 +2,7 @@ package dev.valonso.vyoo.ui.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.CatalogApi
 import dev.valonso.vyoo.data.model.LibraryFilters
 import dev.valonso.vyoo.data.model.LibrarySort
@@ -36,7 +37,7 @@ class LibraryViewModel(
     private val _state = MutableStateFlow(LibraryUiState())
     val state: StateFlow<LibraryUiState> = _state.asStateFlow()
 
-    private val pager = Pager(viewModelScope, Show::id, "Could not load library.") { next ->
+    private val pager = Pager(viewModelScope, Show::id, R.string.could_not_load_library_error) { next ->
         val query = _state.value
         catalog.shows(
             sort = query.sort,

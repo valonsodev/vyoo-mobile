@@ -16,7 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.Account
 import dev.valonso.vyoo.data.model.shortDate
 import dev.valonso.vyoo.ui.components.GroupCard
@@ -24,6 +26,7 @@ import dev.valonso.vyoo.ui.components.GroupDivider
 import dev.valonso.vyoo.ui.components.ListDialogRow
 import dev.valonso.vyoo.ui.components.UserAvatar
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.asString
 
 @Composable
 internal fun AccountSettings(
@@ -39,7 +42,7 @@ internal fun AccountSettings(
         SsoProviders(account, state, onLinkSso, onOpenDialog)
         GroupCard {
             ListDialogRow(
-                label = "Delete account",
+                label = stringResource(R.string.delete_account),
                 destructive = true,
                 onClick = { onOpenDialog(AccountDialog.DeleteAccount) },
             )
@@ -66,8 +69,8 @@ private fun SsoProviders(
             val link = account.oidc[provider]
             SettingPickerRow(
                 title = name,
-                subtitle = link?.let { it.username?.let { username -> "Linked as $username" } ?: "Linked" } ?: "Sign in with $name",
-                value = if (link != null) "Unlink" else "Link",
+                subtitle = link?.let { it.username?.let { username -> stringResource(R.string.linked_as, username) } ?: stringResource(R.string.linked) } ?: stringResource(R.string.sign_in_with, name),
+                value = stringResource(if (link != null) R.string.unlink else R.string.link),
                 onClick = { if (link != null) onOpenDialog(AccountDialog.Unlink(provider, name)) else onLink(provider) },
             )
         }
@@ -105,34 +108,37 @@ private fun AccountFields(account: Account, onPickAvatar: (Uri) -> Unit, onOpenD
     val pickAvatar = rememberLauncherForActivityResult(PickVisualMedia()) { uri -> uri?.let(onPickAvatar) }
     GroupCard {
         SettingPickerRow(
-            title = "Username",
+            title = stringResource(R.string.username),
             value = account.username,
             onClick = { onOpenDialog(AccountDialog.Username) },
         )
         GroupDivider()
         SettingPickerRow(
-            title = "Email",
-            value = account.email.ifBlank { "Not set" },
+            title = stringResource(R.string.email),
+            value = account.email.ifBlank { stringResource(R.string.not_set) },
             onClick = { onOpenDialog(AccountDialog.Email) },
         )
         GroupDivider()
         SettingPickerRow(
-            title = "Password",
-            subtitle = if (account.hasPassword) null else "This account signs in with SSO only",
-            value = if (account.hasPassword) "Change" else "Set",
+            title = stringResource(R.string.password),
+            subtitle = if (account.hasPassword) null else stringResource(R.string.this_account_signs_in_with_sso_only),
+            value = stringResource(if (account.hasPassword) R.string.change else R.string.set),
             onClick = { onOpenDialog(AccountDialog.Password) },
         )
         // TVs have no photo picker.
         if (!LocalIsTv.current) {
             GroupDivider()
             SettingPickerRow(
-                title = "Profile picture",
-                value = "Change",
+                title = stringResource(R.string.profile_picture),
+                value = stringResource(R.string.change),
                 onClick = { pickAvatar.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
             )
         }
         GroupDivider()
-        ListDialogRow(label = "Remove profile picture", onClick = { onOpenDialog(AccountDialog.RemoveAvatar) })
+        ListDialogRow(
+            label = stringResource(R.string.remove_profile_picture),
+            onClick = { onOpenDialog(AccountDialog.RemoveAvatar) },
+        )
     }
 }
 
@@ -146,8 +152,8 @@ internal fun SessionsSettings(
     if (!LocalIsTv.current) {
         GroupCard {
             SettingPickerRow(
-                title = "Sign in a TV",
-                subtitle = "Enter the code your TV shows",
+                title = stringResource(R.string.sign_in_a_tv),
+                subtitle = stringResource(R.string.enter_the_code_your_tv_shows),
                 value = "",
                 onClick = { onOpenDialog(AccountDialog.SignInTv) },
             )
@@ -161,16 +167,16 @@ internal fun SessionsSettings(
                 contentAlignment = Alignment.Center,
             ) { CircularProgressIndicator() }
             state.sessions.isEmpty() && state.sessionsError != null -> ListDialogRow(
-                label = "Couldn't load sessions",
-                detail = "${state.sessionsError} Tap to retry.",
+                label = stringResource(R.string.couldnt_load_sessions),
+                detail = stringResource(R.string.tap_to_retry, state.sessionsError.asString()),
                 onClick = onRetry,
             )
             else -> state.sessions.forEachIndexed { index, session ->
                 if (index > 0) GroupDivider()
                 SettingPickerRow(
-                    title = session.device?.takeIf { it.isNotBlank() } ?: "Unknown device",
-                    subtitle = shortDate(session.lastUsed)?.let { "Last used $it" },
-                    value = if (session.current) "This device" else "Sign out",
+                    title = session.device?.takeIf { it.isNotBlank() } ?: stringResource(R.string.unknown_device),
+                    subtitle = shortDate(session.lastUsed)?.let { stringResource(R.string.last_used, it) },
+                    value = stringResource(if (session.current) R.string.this_device else R.string.sign_out),
                     onClick = { if (!session.current) onOpenDialog(AccountDialog.Revoke(session)) },
                 )
             }
@@ -180,7 +186,7 @@ internal fun SessionsSettings(
         GroupDivider()
         GroupCard {
             ListDialogRow(
-                label = "Sign out all other devices",
+                label = stringResource(R.string.sign_out_all_other_devices),
                 destructive = true,
                 onClick = { onOpenDialog(AccountDialog.RevokeOthers) },
             )

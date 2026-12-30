@@ -19,7 +19,10 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.Entry
 import dev.valonso.vyoo.data.model.MetadataMatch
 import dev.valonso.vyoo.data.model.Show
@@ -36,8 +39,15 @@ import dev.valonso.vyoo.ui.components.ListDialogRow
 import dev.valonso.vyoo.ui.components.produceQuery
 import dev.valonso.vyoo.ui.components.tvReadableRow
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asString
+import dev.valonso.vyoo.util.asText
 import dev.valonso.vyoo.util.formatBytes
 import dev.valonso.vyoo.util.formatDurationSeconds
+import dev.valonso.vyoo.util.joinText
+import dev.valonso.vyoo.util.pluralOf
+import dev.valonso.vyoo.util.textOf
+import dev.valonso.vyoo.util.userMessage
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -60,7 +70,12 @@ internal fun MediaFileInfoDialog(videoSlug: String, viewModel: ShowDetailViewMod
             }
         }
     }
-    ListDialog("File info", onDismiss, error = result?.exceptionOrNull()?.message, showCloseOnTv = false) {
+    ListDialog(
+        stringResource(R.string.file_info),
+        onDismiss,
+        error = result?.exceptionOrNull()?.userMessage(R.string.something_went_wrong)?.asString(),
+        showCloseOnTv = false,
+    ) {
         if (result == null) loadingRow()
         if (fields != null) {
             itemsIndexed(fields) { index, (label, value) ->
@@ -71,36 +86,36 @@ internal fun MediaFileInfoDialog(videoSlug: String, viewModel: ShowDetailViewMod
                         .tvReadableRow()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
-                    Text(label, style = MaterialTheme.typography.labelLarge)
+                    Text(label.asString(), style = MaterialTheme.typography.labelLarge)
                     Text(
-                        text = value,
+                        text = value.asString(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            if (fields.isEmpty()) item { DialogMessage("No file information is available.") }
+            if (fields.isEmpty()) item { DialogMessage(stringResource(R.string.no_file_information_is_available)) }
         }
     }
 }
 
 /** What is known of a file, as labels and values. */
-private fun VideoInfo.fields(): List<Pair<String, String>> = buildList {
-    path?.let { add("File" to it) }
-    container?.let { add("Container" to it) }
-    duration?.let { add("Duration" to formatDurationSeconds(it.toLong())) }
-    this@fields.size?.let { add("Size" to formatBytes(it)) }
+private fun VideoInfo.fields(): List<Pair<UiText, UiText>> = buildList {
+    path?.let { add(textOf(R.string.file) to it.asText()) }
+    container?.let { add(textOf(R.string.container) to it.asText()) }
+    duration?.let { add(textOf(R.string.duration) to formatDurationSeconds(it.toLong()).asText()) }
+    this@fields.size?.let { add(textOf(R.string.size) to formatBytes(it).asText()) }
     videos.forEachIndexed { index, track ->
         val resolution = if (track.width != null && track.height != null) "${track.width} × ${track.height}" else null
-        add("Video ${index + 1}" to listOfNotNull(track.title, track.codec, resolution).joinToString(", "))
+        add(textOf(R.string.video_number, index + 1) to listOfNotNull(track.title, track.codec, resolution).joinToString(", ").asText())
     }
     audios.forEachIndexed { index, track ->
-        val channels = track.channels?.let { "$it channels" }
-        val details = listOfNotNull(track.title, track.language, track.codec, channels)
-        add("Audio ${index + 1}" to details.joinToString(", "))
+        val channels = track.channels?.let { pluralOf(R.plurals.channel_count, it) }
+        val details = listOfNotNull(track.title, track.language, track.codec).map(String::asText) + listOfNotNull(channels)
+        add(textOf(R.string.audio_number, index + 1) to (details.joinText(", ") ?: "".asText()))
     }
-    subtitles.forEachIndexed { index, track -> add("Subtitles ${index + 1}" to track.displayLabel()) }
-}.filter { (_, value) -> value.isNotBlank() }
+    subtitles.forEachIndexed { index, track -> add(textOf(R.string.subtitles_number, index + 1) to track.displayLabel()) }
+}.filter { (_, value) -> value != "".asText() }
 
 @Composable
 internal fun RemapTitleDialog(
@@ -127,14 +142,13 @@ internal fun RemapTitleDialog(
         val name = target.name + target.year?.let { " ($it)" }.orEmpty()
         val isAdding = state.remap == RemapStep.Adding
         ConfirmDialog(
-            title = "Remap ${show.name}?",
+            title = stringResource(R.string.remap_question, show.name),
             description = if (isAdding) {
-                "Waiting for Kyoo to add $name. This can take a few minutes."
+                stringResource(R.string.remap_waiting, name)
             } else {
-                "Kyoo will add $name if it isn't in the library yet, move the video files to it and delete ${show.name}, " +
-                    "with its watch history and watch statuses."
+                stringResource(R.string.remap_description, name, show.name)
             },
-            action = "Remap",
+            action = stringResource(R.string.remap),
             onConfirm = { viewModel.remapShow(target) },
             onDismiss = {
                 if (isAdding) viewModel.cancelRemap()
@@ -145,7 +159,7 @@ internal fun RemapTitleDialog(
             },
             busy = state.isManaging,
             canDismiss = isAdding || !state.isManaging,
-            error = state.managementError,
+            error = state.managementError?.asString(),
         )
         return
     }
@@ -156,11 +170,15 @@ internal fun RemapTitleDialog(
         delay(SEARCH_DELAY_MS)
         viewModel.searchProviders(term)
     }
-    ListDialog("Remap title", onDismiss, error = matches?.exceptionOrNull()?.message) {
-        item { DialogSearchField(query, { query = it }, "Search metadata providers") }
+    ListDialog(
+        stringResource(R.string.remap_title),
+        onDismiss,
+        error = matches?.exceptionOrNull()?.userMessage(R.string.something_went_wrong)?.asString(),
+    ) {
+        item { DialogSearchField(query, { query = it }, stringResource(R.string.search_metadata_providers)) }
         if (matches == null) loadingRow()
         matches?.getOrNull()?.let { results ->
-            if (results.isEmpty() && term.isNotEmpty()) item { DialogMessage("No matching titles.") }
+            if (results.isEmpty() && term.isNotEmpty()) item { DialogMessage(stringResource(R.string.no_matching_titles_error)) }
             // The scanner can only add a title it has a provider's id for.
             items(results.filter { it.providerIds.isNotEmpty() }) { match ->
                 ListDialogRow(match.name, { selected = match }, match.year?.toString())
@@ -174,13 +192,11 @@ internal fun RemapTitleDialog(
 private fun RemapReviewDialog(plan: RemapPlan, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val files = plan.misfits
     val listed = files.take(MAX_FILES_LISTED).joinToString("\n") { it.substringAfterLast('/') }
-    val more = (files.size - MAX_FILES_LISTED).takeIf { it > 0 }?.let { "\nand $it more" }.orEmpty()
+    val more = (files.size - MAX_FILES_LISTED).takeIf { it > 0 }?.let { "\n" + stringResource(R.string.and_more_files, it) }.orEmpty()
     ConfirmDialog(
-        title = if (files.size == 1) "1 file doesn't fit" else "${files.size} files don't fit",
-        description = "${plan.to.name} doesn't have all the episodes of:\n\n$listed$more\n\n" +
-            "If you go on, files left without an episode show up as unmatched in Administration, " +
-            "where you can match them by hand.",
-        action = "Remap anyway",
+        title = pluralStringResource(R.plurals.misfit_files_title, files.size, files.size),
+        description = stringResource(R.string.misfit_files_description, plan.to.name, listed + more),
+        action = stringResource(R.string.remap_anyway),
         onConfirm = onConfirm,
         onDismiss = onDismiss,
     )
@@ -206,14 +222,18 @@ internal fun VideoMappingsDialog(
         if (term.isNotEmpty()) delay(SEARCH_DELAY_MS)
         viewModel.findVideos(term)
     }
-    ListDialog("Video mappings", onDismiss, error = videos?.exceptionOrNull()?.message) {
-        item { DialogSearchField(query, { query = it }, "Search all server files") }
-        if (term.isEmpty()) item { DialogMessage("Linked files") }
+    ListDialog(
+        stringResource(R.string.video_mappings),
+        onDismiss,
+        error = videos?.exceptionOrNull()?.userMessage(R.string.something_went_wrong)?.asString(),
+    ) {
+        item { DialogSearchField(query, { query = it }, stringResource(R.string.search_all_server_files)) }
+        if (term.isEmpty()) item { DialogMessage(stringResource(R.string.linked_files)) }
         if (videos == null) loadingRow()
         videos?.getOrNull()?.let { results ->
             if (results.isEmpty()) item {
                 DialogMessage(
-                    if (term.isEmpty()) "No linked files. Search to link a video." else "No files match your search.",
+                    stringResource(if (term.isEmpty()) R.string.no_linked_files_search_to_link_a else R.string.no_files_match_your_search),
                 )
             }
             items(results, key = { it.id }) { mapping -> ListDialogRow(mapping.path, { selected = mapping }) }
@@ -247,10 +267,10 @@ private fun EditVideoMappingDialog(
         if (!state.isManaging) selected = if (slug in selected) selected - slug else selected + slug
     }
     ListDialog(
-        "Edit video mapping",
+        stringResource(R.string.edit_video_mapping),
         onDismiss,
         busy = state.isManaging,
-        error = state.managementError ?: result?.exceptionOrNull()?.message,
+        error = (state.managementError ?: result?.exceptionOrNull()?.userMessage(R.string.something_went_wrong))?.asString(),
     ) {
         item { DialogMessage(video.path) }
         if (result == null) loadingRow()
@@ -258,15 +278,15 @@ private fun EditVideoMappingDialog(
             if (show.isMovie) {
                 item { CheckRow(show.name, show.slug in selected, onToggle = { toggle(show.slug) }) }
             } else {
-                if (choices.entries.isEmpty()) item { DialogMessage("This series has no episodes to link.") }
+                if (choices.entries.isEmpty()) item { DialogMessage(stringResource(R.string.this_series_has_no_episodes_to_link)) }
                 items(choices.entries, key = { it.slug }) { entry ->
-                    val label = listOfNotNull(entry.displayCode(), entry.displayTitle()).distinct().joinToString(", ")
+                    val label = listOfNotNull(entry.displayCode(), entry.displayTitle()).distinct().map { it.asString() }.joinToString(", ")
                     CheckRow(label, entry.slug in selected, onToggle = { toggle(entry.slug) })
                 }
             }
             item {
                 AdaptiveDialogButton(
-                    "Save mapping",
+                    stringResource(R.string.save_mapping),
                     { viewModel.saveVideoMapping(video.id, choices.slugs, selected) },
                     enabled = !state.isManaging && selected != choices.linked,
                 )

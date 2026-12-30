@@ -25,7 +25,9 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.ui.theme.VyooColors
 
 /** The seek bar to focus with a remote and move with [scrubber]. Leaving it seeks to the target. */
@@ -57,7 +59,7 @@ internal fun TvSeekBar(
                 val key = event.nativeKeyEvent
                 event.type == KeyEventType.KeyDown && scrubber.onKeyDown(key.keyCode, key.repeatCount)
             }
-            .seekBarSemantics(positionMs, durationMs, onSeek)
+            .seekBarSemantics(stringResource(R.string.seek_bar), positionMs, durationMs, onSeek)
             .focusable(),
         contentAlignment = Alignment.Center,
     ) {

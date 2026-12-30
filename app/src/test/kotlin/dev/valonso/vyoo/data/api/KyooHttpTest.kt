@@ -2,6 +2,7 @@ package dev.valonso.vyoo.data.api
 
 import dev.valonso.vyoo.TestServer
 import dev.valonso.vyoo.TestSession
+import dev.valonso.vyoo.english
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -19,7 +20,10 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class KyooHttpTest {
     @get:Rule
     val server = TestServer()
@@ -54,7 +58,7 @@ class KyooHttpTest {
             runBlocking { server.http { code to body }.get<Unit>("/x") }
         }
         assertEquals("Title is locked", failure(409, """{"status":409,"message":"Title is locked"}""").message)
-        assertEquals("Not found on server.", failure(404, "<html>").message)
+        assertEquals("Not found on server.", failure(404, "<html>").text.english)
         assertEquals(502, failure(502, "").statusCode)
     }
 

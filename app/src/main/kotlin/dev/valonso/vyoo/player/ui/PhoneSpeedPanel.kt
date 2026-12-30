@@ -28,12 +28,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.valonso.vyoo.R
-import dev.valonso.vyoo.player.VyooPlayerController
 import dev.valonso.vyoo.player.PLAYBACK_SPEEDS
+import dev.valonso.vyoo.player.VyooPlayerController
 import dev.valonso.vyoo.player.roundSpeed
 import dev.valonso.vyoo.ui.components.rememberHapticAction
 import dev.valonso.vyoo.ui.theme.VyooColors
@@ -51,9 +52,9 @@ internal fun PhoneSpeedPanel(speed: Float, speedStep: Float, player: VyooPlayerC
     var typing by remember { mutableStateOf(false) }
     if (typing) {
         TypedNumberDialog(
-            title = "Playback speed",
+            title = stringResource(R.string.playback_speed),
             initialValue = String.format(Locale.US, "%.2f", speed),
-            hint = "e.g. 1.25, 1.5x, or 150%",
+            hint = stringResource(R.string.e_g_1_25_1_5x_or),
             onConfirm = { raw ->
                 val typed = parseSpeedInput(raw)
                 if (typed != null) {
@@ -93,9 +94,9 @@ internal fun PhoneSpeedPanel(speed: Float, speedStep: Float, player: VyooPlayerC
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            StepButton(R.drawable.ic_remove, "Slower") { player.stepPlaybackSpeed(-1) }
+            StepButton(R.drawable.ic_remove, stringResource(R.string.slower)) { player.stepPlaybackSpeed(-1) }
             SpeedSlider(speed, speedStep, player::setPlaybackSpeed, Modifier.weight(1f))
-            StepButton(R.drawable.ic_add, "Faster") { player.stepPlaybackSpeed(1) }
+            StepButton(R.drawable.ic_add, stringResource(R.string.faster)) { player.stepPlaybackSpeed(1) }
         }
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -182,7 +183,7 @@ private fun SpeedPreset(preset: Float, selected: Boolean, onClick: () -> Unit, m
         }
         if (preset == 1.0f) {
             Text(
-                text = "Normal",
+                text = stringResource(R.string.normal),
                 style = MaterialTheme.typography.labelSmall,
                 color = if (selected) VyooColors.TextOnMedia else VyooColors.TextMuted,
                 maxLines = 1,

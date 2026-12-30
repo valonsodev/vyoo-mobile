@@ -16,6 +16,8 @@ import dev.valonso.vyoo.data.model.Entry
 import dev.valonso.vyoo.data.model.Show
 import dev.valonso.vyoo.data.prefs.DownloadQuality
 import dev.valonso.vyoo.data.prefs.SettingsStore
+import dev.valonso.vyoo.util.asText
+import dev.valonso.vyoo.util.followedBy
 import dev.valonso.vyoo.util.runSuspendCatching
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -131,8 +133,8 @@ class DownloadRepository(
                     entryId = entry.id,
                     showSlug = show.slug,
                     showName = show.name,
-                    title = entry.displayTitle(),
-                    subtitle = listOfNotNull(show.name, entry.displayCode()).joinToString("  "),
+                    title = entry.displayTitle().resolve(context.resources),
+                    subtitle = show.name.asText().followedBy(entry.displayCode(), "  ").resolve(context.resources),
                     seasonNumber = entry.seasonNumber,
                     episodeNumber = entry.episodeNumber,
                     durationSec = (entry.runtime ?: 0.0) * 60.0,

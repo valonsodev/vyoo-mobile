@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.valonso.vyoo.R
@@ -68,8 +69,16 @@ fun SubtitleStyleScreen(
     }
 
     SettingsScaffold(snackbar) {
-        SettingsTopBar(title = "Subtitle style", onBack = onBack, subtitle = "Doesn't apply to ASS") {
-            SettingsIconButton(R.drawable.ic_refresh, "Reset to defaults", onClick = { confirmReset = true })
+        SettingsTopBar(
+            title = stringResource(R.string.subtitle_style),
+            onBack = onBack,
+            subtitle = stringResource(R.string.doesnt_apply_to_ass),
+        ) {
+            SettingsIconButton(
+                R.drawable.ic_refresh,
+                stringResource(R.string.reset_to_defaults),
+                onClick = { confirmReset = true },
+            )
         }
         if (LocalIsTv.current) {
             Row(
@@ -81,7 +90,7 @@ fun SubtitleStyleScreen(
                 Column(modifier = Modifier.weight(0.45f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     preview(Modifier, null)
                     Text(
-                        text = "Also adjustable live from the player while watching.",
+                        text = stringResource(R.string.also_adjustable_live_from_the_player_while),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -107,9 +116,9 @@ fun SubtitleStyleScreen(
 
     if (confirmReset) {
         ConfirmDialog(
-            title = "Reset subtitle style?",
-            description = "Font, size, colors and position go back to their defaults.",
-            action = "Reset",
+            title = stringResource(R.string.reset_subtitle_style),
+            description = stringResource(R.string.font_size_colors_and_position_go_back),
+            action = stringResource(R.string.reset),
             onConfirm = {
                 confirmReset = false
                 viewModel.resetStyle()
@@ -119,9 +128,9 @@ fun SubtitleStyleScreen(
     }
     fontToDelete?.let { font ->
         ConfirmDialog(
-            title = "Remove ${font.name}?",
-            description = "The font file is deleted from this device. Subtitles using it switch back to Sans-serif.",
-            action = "Remove",
+            title = stringResource(R.string.remove_question, font.name),
+            description = stringResource(R.string.the_font_file_is_deleted_from_this),
+            action = stringResource(R.string.remove),
             onConfirm = {
                 fontToDelete = null
                 viewModel.deleteFont(font)

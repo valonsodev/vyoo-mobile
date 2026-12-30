@@ -3,7 +3,9 @@ package dev.valonso.vyoo.ui.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.ChapterKind
 import dev.valonso.vyoo.data.prefs.AppSettings
 import dev.valonso.vyoo.data.prefs.ChapterSkipBehavior
@@ -14,32 +16,31 @@ import dev.valonso.vyoo.ui.components.GroupCard
 import dev.valonso.vyoo.ui.components.GroupDivider
 import dev.valonso.vyoo.ui.theme.LocalIsTv
 import dev.valonso.vyoo.util.LanguageMatcher
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asText
+import dev.valonso.vyoo.util.textOf
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
-private val Languages = mapOf(
-    "eng" to "English",
-    "jpn" to "Japanese",
-    "fre" to "French",
-    "spa" to "Spanish",
-    "ger" to "German",
-)
+private val Languages = listOf("eng", "jpn", "fre", "spa", "ger")
 
 private val AudioLanguages = mapOf(
-    LanguagePreference.DEFAULT to "Server default",
-    LanguagePreference.ORIGINAL to "Original",
-) + Languages
+    LanguagePreference.DEFAULT to R.string.server_default,
+    LanguagePreference.ORIGINAL to R.string.original,
+)
 
 private val SubtitleLanguages = mapOf(
-    LanguagePreference.OFF to "Off",
-    LanguagePreference.DEFAULT to "Default track",
-) + Languages
+    LanguagePreference.OFF to R.string.subtitles_off,
+    LanguagePreference.DEFAULT to R.string.default_track,
+)
 
 // Another client may have saved a language on the account that isn't offered here.
-internal fun audioLanguageLabel(code: String): String = AudioLanguages[code] ?: LanguageMatcher.displayName(code)
+internal fun audioLanguageLabel(code: String): UiText =
+    AudioLanguages[code]?.let { textOf(it) } ?: LanguageMatcher.displayName(code).asText()
 
-internal fun subtitleLanguageLabel(code: String): String = SubtitleLanguages[code] ?: LanguageMatcher.displayName(code)
+internal fun subtitleLanguageLabel(code: String): UiText =
+    SubtitleLanguages[code]?.let { textOf(it) } ?: LanguageMatcher.displayName(code).asText()
 
 private val SeekStep = NumberSpec(
     unit = "s",
@@ -48,7 +49,7 @@ private val SeekStep = NumberSpec(
     coarseStep = 5.0,
     decimals = 0,
     presets = listOf(5.0, 10.0, 15.0, 30.0, 60.0),
-    format = { "${it.roundToInt()}s" },
+    format = { textOf(R.string.seconds, it.roundToInt()) },
 )
 
 private val SpeedStep = NumberSpec(
@@ -58,7 +59,7 @@ private val SpeedStep = NumberSpec(
     coarseStep = 0.05,
     decimals = 2,
     presets = listOf(0.05, 0.10, 0.25, 0.50),
-    format = ::formatSpeed,
+    format = { formatSpeed(it).asText() },
 )
 
 private val HoldSpeed = NumberSpec(
@@ -68,7 +69,7 @@ private val HoldSpeed = NumberSpec(
     coarseStep = 0.25,
     decimals = 2,
     presets = listOf(1.5, 2.0, 2.5, 3.0),
-    format = ::formatSpeed,
+    format = { formatSpeed(it).asText() },
 )
 
 private val SubtitleDelayStep = NumberSpec(
@@ -78,7 +79,7 @@ private val SubtitleDelayStep = NumberSpec(
     coarseStep = 50.0,
     decimals = 0,
     presets = listOf(50.0, 100.0, 250.0, 500.0),
-    format = { "${it.roundToLong()} ms" },
+    format = { textOf(R.string.milliseconds, it.roundToLong()) },
 )
 
 /** Goes through the decimal text: 1.1f widened directly is a bit over 1.1, which would then be refused. */
@@ -112,17 +113,17 @@ private fun PlayerSettings(
 ) {
     GroupCard {
         SettingChoiceRow(
-            title = "Default quality",
+            title = stringResource(R.string.default_quality),
             choices = StreamQualityPreference.entries,
             current = settings.defaultQuality,
-            label = StreamQualityPreference::label,
+            label = { textOf(it.label) },
             onOpenDialog = onOpenDialog,
             onPick = { picked -> onUpdate { it.copy(defaultQuality = picked) } },
         )
         GroupDivider()
         SettingChoiceRow(
-            title = "Audio language",
-            choices = (AudioLanguages.keys + settings.preferredAudioLanguage).toList(),
+            title = stringResource(R.string.audio_language),
+            choices = (AudioLanguages.keys + Languages + settings.preferredAudioLanguage).toList(),
             current = settings.preferredAudioLanguage,
             label = ::audioLanguageLabel,
             onOpenDialog = onOpenDialog,
@@ -130,8 +131,8 @@ private fun PlayerSettings(
         )
         GroupDivider()
         SettingChoiceRow(
-            title = "Subtitle language",
-            choices = (SubtitleLanguages.keys + settings.preferredSubtitleLanguage).toList(),
+            title = stringResource(R.string.subtitle_language),
+            choices = (SubtitleLanguages.keys + Languages + settings.preferredSubtitleLanguage).toList(),
             current = settings.preferredSubtitleLanguage,
             label = ::subtitleLanguageLabel,
             onOpenDialog = onOpenDialog,
@@ -139,7 +140,7 @@ private fun PlayerSettings(
         )
         GroupDivider()
         SettingNumberRow(
-            title = "Rewind step",
+            title = stringResource(R.string.rewind_step),
             value = settings.seekBackSeconds.toDouble(),
             spec = SeekStep,
             onOpenDialog = onOpenDialog,
@@ -147,7 +148,7 @@ private fun PlayerSettings(
         )
         GroupDivider()
         SettingNumberRow(
-            title = "Forward step",
+            title = stringResource(R.string.forward_step),
             value = settings.seekForwardSeconds.toDouble(),
             spec = SeekStep,
             onOpenDialog = onOpenDialog,
@@ -156,18 +157,18 @@ private fun PlayerSettings(
         if (LocalIsTv.current) {
             GroupDivider()
             SettingChoiceRow(
-                title = "Seek ramp-up",
-                subtitle = "How fast holding left or right speeds up scrubbing",
+                title = stringResource(R.string.seek_ramp_up),
+                subtitle = stringResource(R.string.how_fast_holding_left_or_right_speeds),
                 choices = SeekAcceleration.entries,
                 current = settings.seekAcceleration,
-                label = SeekAcceleration::label,
+                label = { textOf(it.label) },
                 onOpenDialog = onOpenDialog,
                 onPick = { picked -> onUpdate { it.copy(seekAcceleration = picked) } },
             )
         }
         GroupDivider()
         SettingNumberRow(
-            title = "Speed step",
+            title = stringResource(R.string.speed_step),
             value = settings.speedStep.toDouble(),
             spec = SpeedStep,
             onOpenDialog = onOpenDialog,
@@ -175,7 +176,7 @@ private fun PlayerSettings(
         )
         GroupDivider()
         SettingNumberRow(
-            title = "Subtitle timing step",
+            title = stringResource(R.string.subtitle_timing_step),
             value = settings.subtitleDelayStepMs.toDouble(),
             spec = SubtitleDelayStep,
             onOpenDialog = onOpenDialog,
@@ -183,8 +184,8 @@ private fun PlayerSettings(
         )
         GroupDivider()
         SettingToggleRow(
-            title = "Auto-play next episode",
-            subtitle = "After an 8-second countdown",
+            title = stringResource(R.string.auto_play_next_episode),
+            subtitle = stringResource(R.string.after_an_8_second_countdown),
             checked = settings.autoplayNextEpisode,
             onToggle = { enabled -> onUpdate { it.copy(autoplayNextEpisode = enabled) } },
         )
@@ -192,10 +193,10 @@ private fun PlayerSettings(
 }
 
 private val SkippableChapters = listOf(
-    ChapterKind.INTRO to "Skip intro",
-    ChapterKind.RECAP to "Skip recap",
-    ChapterKind.CREDITS to "Skip credits",
-    ChapterKind.PREVIEW to "Skip preview",
+    ChapterKind.INTRO to R.string.skip_intro,
+    ChapterKind.RECAP to R.string.skip_recap,
+    ChapterKind.CREDITS to R.string.skip_credits,
+    ChapterKind.PREVIEW to R.string.skip_preview,
 )
 
 @Composable
@@ -208,10 +209,10 @@ private fun ChapterSkipSettings(
         SkippableChapters.forEachIndexed { index, (chapter, title) ->
             if (index > 0) GroupDivider()
             SettingChoiceRow(
-                title = title,
+                title = stringResource(title),
                 choices = ChapterSkipBehavior.optionsFor(chapter),
                 current = settings.skipBehaviorFor(chapter),
-                label = ChapterSkipBehavior::label,
+                label = { textOf(it.label) },
                 onOpenDialog = onOpenDialog,
                 onPick = { picked -> onUpdate { it.withSkipBehavior(chapter, picked) } },
             )
@@ -228,15 +229,15 @@ private fun TouchSettings(
 ) {
     GroupCard {
         SettingToggleRow(
-            title = "Touch gestures",
-            subtitle = "Swipe for brightness, volume and seeking, double-tap to skip, hold to speed up",
+            title = stringResource(R.string.touch_gestures),
+            subtitle = stringResource(R.string.swipe_for_brightness_volume_and_seeking_double),
             checked = settings.gesturesEnabled,
             onToggle = { enabled -> onUpdate { it.copy(gesturesEnabled = enabled) } },
         )
         if (settings.gesturesEnabled) {
             GroupDivider()
             SettingNumberRow(
-                title = "Long-press speed",
+                title = stringResource(R.string.long_press_speed),
                 value = settings.holdSpeed.toDouble(),
                 spec = HoldSpeed,
                 onOpenDialog = onOpenDialog,
@@ -245,8 +246,8 @@ private fun TouchSettings(
         }
         GroupDivider()
         SettingToggleRow(
-            title = "Picture-in-Picture",
-            subtitle = "Keep playing in a small window when you leave the player",
+            title = stringResource(R.string.picture_in_picture),
+            subtitle = stringResource(R.string.keep_playing_in_a_small_window_when),
             checked = settings.pipAutoEnter,
             onToggle = { enabled -> onUpdate { it.copy(pipAutoEnter = enabled) } },
         )

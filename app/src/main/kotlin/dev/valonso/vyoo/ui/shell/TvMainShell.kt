@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -230,7 +231,7 @@ private fun Rail(
         TV_TABS.forEach { tab ->
             RailItem(
                 icon = tab.icon,
-                label = tab.label,
+                label = stringResource(tab.label),
                 labelAlpha = { expansion.value },
                 selected = activeTab == tab,
                 onClick = { onTabClick(tab) },
@@ -240,7 +241,7 @@ private fun Rail(
         Spacer(Modifier.weight(1f))
         RailItem(
             icon = R.drawable.ic_settings,
-            label = "Settings",
+            label = stringResource(R.string.settings),
             labelAlpha = { expansion.value },
             selected = false,
             onClick = onSettingsClick,
@@ -329,10 +330,19 @@ private fun ExitDialog(onExit: () -> Unit, onDismiss: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 22.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                Text("Exit Vyoo?", style = MaterialTheme.typography.titleLarge, color = VyooColors.TextOnMedia)
+                Text(
+                    stringResource(R.string.exit_vyoo),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = VyooColors.TextOnMedia,
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AdaptiveActionButton("Cancel", onDismiss, Modifier.focusRequester(cancelFocus), primary = false)
-                    AdaptiveActionButton("Exit", onExit, primary = true)
+                    AdaptiveActionButton(
+                        stringResource(R.string.cancel),
+                        onDismiss,
+                        Modifier.focusRequester(cancelFocus),
+                        primary = false,
+                    )
+                    AdaptiveActionButton(stringResource(R.string.exit), onExit, primary = true)
                 }
             }
         }

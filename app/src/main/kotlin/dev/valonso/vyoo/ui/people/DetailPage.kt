@@ -11,8 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.ui.components.CenteredMessage
 import dev.valonso.vyoo.ui.components.CenteredSpinner
 import dev.valonso.vyoo.ui.components.TvFocusRegistry
@@ -50,9 +52,9 @@ internal fun <T : Any> DetailPage(
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         when {
             isOffline -> CenteredMessage(
-                title = "Offline mode is on",
-                body = "Go online to load this page.",
-                actionLabel = "Back",
+                title = stringResource(R.string.offline_mode_is_on),
+                body = stringResource(R.string.go_online_to_load_this_page),
+                actionLabel = stringResource(R.string.back),
                 onAction = onBack,
                 requestActionFocus = true,
             )
@@ -61,7 +63,7 @@ internal fun <T : Any> DetailPage(
             else -> CenteredMessage(
                 title = errorTitle,
                 body = error.orEmpty(),
-                actionLabel = "Try again",
+                actionLabel = stringResource(R.string.try_again),
                 onAction = onRetry,
                 actionModifier = Modifier.tvFocusItem(focusRegistry, "retry"),
             )

@@ -42,9 +42,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.valonso.vyoo.R
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asString
 
 /** One choice of an [AdaptiveSelectionSheet]. */
-data class SelectionOption(val label: String, val selected: Boolean, val onSelect: () -> Unit)
+data class SelectionOption(val label: UiText, val selected: Boolean, val onSelect: () -> Unit)
 
 /**
  * A list of choices, focused on the selected one on TV. Picking one only runs its
@@ -110,7 +112,7 @@ private fun SelectionList(title: String, options: List<SelectionOption>) {
         ) {
             itemsIndexed(options) { index, option ->
                 SheetOptionRow(
-                    label = option.label,
+                    label = option.label.asString(),
                     selected = option.selected,
                     modifier = if (index == selectedIndex) Modifier.focusRequester(selectedFocus) else Modifier,
                     onClick = {

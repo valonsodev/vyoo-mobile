@@ -19,8 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.LibraryFilters
 import dev.valonso.vyoo.data.model.LibrarySort
 import dev.valonso.vyoo.data.model.Show
@@ -49,7 +51,12 @@ fun LibraryScreen(
 
     if (state.isOffline) {
         DefaultFocusEffect(focusRegistry, "offline")
-        FocusableMessage("Library is offline", "Turn off offline mode to browse your server.", focusRegistry, "offline")
+        FocusableMessage(
+            stringResource(R.string.library_is_offline),
+            stringResource(R.string.turn_off_offline_mode_to_browse_your),
+            focusRegistry,
+            "offline",
+        )
         return
     }
 
@@ -60,7 +67,7 @@ fun LibraryScreen(
         gridState = key(state.showCollectionItems, state.sort, state.filters) { rememberLazyGridState() },
         focusPrefix = "lib_show",
         firstChipKey = "lib_kind",
-        errorTitle = "Could not load library",
+        errorTitle = stringResource(R.string.could_not_load_library),
         onReload = viewModel::reload,
         onOpen = { onOpenShow(it.kind, it.slug) },
         focusRegistry = focusRegistry,
@@ -68,13 +75,13 @@ fun LibraryScreen(
         empty = {
             if (state.filters.activeCount > 0) {
                 CenteredMessage(
-                    title = "No matching titles",
-                    body = "Try clearing your filters.",
-                    actionLabel = "Reset filters",
+                    title = stringResource(R.string.no_matching_titles),
+                    body = stringResource(R.string.try_clearing_your_filters),
+                    actionLabel = stringResource(R.string.reset_filters),
                     onAction = { viewModel.setFilters(LibraryFilters()) },
                 )
             } else {
-                CenteredMessage("No matching titles", "This library has no titles.")
+                CenteredMessage(stringResource(R.string.no_matching_titles), stringResource(R.string.this_library_has_no_titles))
             }
         },
     ) { chipRegistry, firstChipFocus ->
@@ -142,7 +149,7 @@ private fun LibraryToolbar(
                 }
                 item("available") {
                     AdaptiveChip(
-                        label = "Available",
+                        label = stringResource(R.string.available),
                         selected = filters.availableOnly,
                         onClick = { onFilter(filters.copy(availableOnly = !filters.availableOnly)) },
                         modifier = Modifier.tvFocusItem(focusRegistry, "lib_available"),

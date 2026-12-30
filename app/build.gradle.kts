@@ -53,6 +53,12 @@ android {
         }
     }
 
+    androidResources {
+        // The languages the app is in: what Android offers in its settings, and all that is kept of its libraries.
+        generateLocaleConfig = true
+        localeFilters += listOf("en", "es")
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -68,6 +74,11 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+    }
+
+    testOptions {
+        // For the tests that check how a text reads.
+        unitTests.isIncludeAndroidResources = true
     }
 
     splits {

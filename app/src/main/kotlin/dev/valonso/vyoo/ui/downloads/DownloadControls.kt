@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -60,8 +61,8 @@ import dev.valonso.vyoo.data.db.DownloadState
 import dev.valonso.vyoo.ui.components.AdaptiveActionButton
 import dev.valonso.vyoo.ui.components.AdaptiveIconCircleButton
 import dev.valonso.vyoo.ui.components.ConfirmDialog
-import dev.valonso.vyoo.ui.theme.VyooColors
 import dev.valonso.vyoo.ui.theme.LocalIsTv
+import dev.valonso.vyoo.ui.theme.VyooColors
 
 /**
  * The download button of one movie or episode. While the download is queued or running, it opens a
@@ -82,9 +83,9 @@ internal fun ItemDownloadButton(
     Box {
         DownloadProgressButton(
             description = when (status) {
-                DownloadState.COMPLETED -> "Remove completed download"
-                DownloadState.FAILED -> "Retry download"
-                DownloadState.QUEUED, DownloadState.PREPARING, DownloadState.DOWNLOADING -> "Download options"
+                DownloadState.COMPLETED -> stringResource(R.string.remove_completed_download)
+                DownloadState.FAILED -> stringResource(R.string.retry_download)
+                DownloadState.QUEUED, DownloadState.PREPARING, DownloadState.DOWNLOADING -> stringResource(R.string.download_options)
                 null -> action
             },
             onClick = { if (isActive) isMenuOpen = true else onClick() },
@@ -109,7 +110,7 @@ private fun CancelDownloadMenu(expanded: Boolean, onDismiss: () -> Unit, onCance
     if (!LocalIsTv.current) {
         DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
             DropdownMenuItem(
-                text = { Text("Cancel download") },
+                text = { Text(stringResource(R.string.cancel_download)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_remove), contentDescription = null) },
                 onClick = onCancel,
             )
@@ -126,7 +127,7 @@ private fun CancelDownloadMenu(expanded: Boolean, onDismiss: () -> Unit, onCance
                 focus.requestFocus()
             }
             AdaptiveActionButton(
-                text = "Cancel download",
+                text = stringResource(R.string.cancel_download),
                 icon = R.drawable.ic_remove,
                 onClick = onCancel,
                 modifier = Modifier.focusRequester(focus),
@@ -262,16 +263,16 @@ private fun borderOutline(size: Size, inset: Float, radius: Float): Path = Path(
 internal fun DownloadRemovalDialog(download: DownloadEntity, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val active = download.status.isActive
     ConfirmDialog(
-        title = if (active) "Cancel this download?" else "Remove this download?",
+        title = stringResource(if (active) R.string.cancel_this_download else R.string.remove_this_download),
         description = if (active) {
-            "The local copy of ${download.title} will be discarded."
+            stringResource(R.string.cancel_download_description, download.title)
         } else {
-            "${download.title} will be removed from this device. The title will still be available on the server."
+            stringResource(R.string.remove_download_description, download.title)
         },
-        action = if (active) "Cancel download" else "Remove",
+        action = stringResource(if (active) R.string.cancel_download else R.string.remove),
         onConfirm = onConfirm,
         onDismiss = onDismiss,
-        dismissLabel = if (active) "Keep downloading" else "Keep download",
+        dismissLabel = stringResource(if (active) R.string.keep_downloading else R.string.keep_download),
     )
 }
 

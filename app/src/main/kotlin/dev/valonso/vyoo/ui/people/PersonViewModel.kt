@@ -1,11 +1,14 @@
 package dev.valonso.vyoo.ui.people
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.CatalogApi
 import dev.valonso.vyoo.data.model.PersonRole
 import dev.valonso.vyoo.data.model.StaffMember
 import dev.valonso.vyoo.data.repo.ContentSources
+import dev.valonso.vyoo.util.UiText
 import dev.valonso.vyoo.util.runSuspendCatching
 import dev.valonso.vyoo.util.userMessage
 import dev.zacsweers.metro.Assisted
@@ -20,16 +23,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class PersonRoleTab(val label: String) {
-    ALL("All"),
-    ACTING("Acting"),
-    CREW("Crew"),
+enum class PersonRoleTab(@param:StringRes val label: Int) {
+    ALL(R.string.filter_all),
+    ACTING(R.string.acting),
+    CREW(R.string.crew),
 }
 
 data class PersonUiState(
     val isLoading: Boolean = true,
     val isOffline: Boolean = false,
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
     val person: StaffMember? = null,
     val roles: List<PersonRole> = emptyList(),
     val selectedTab: PersonRoleTab = PersonRoleTab.ALL,
@@ -76,7 +79,7 @@ class PersonViewModel(
             }.onSuccess { (person, roles) ->
                 _state.update { it.copy(isLoading = false, person = person, roles = roles) }
             }.onFailure { e ->
-                _state.update { it.copy(isLoading = false, errorMessage = e.userMessage("Could not load person.")) }
+                _state.update { it.copy(isLoading = false, errorMessage = e.userMessage(R.string.could_not_load_person)) }
             }
         }
     }

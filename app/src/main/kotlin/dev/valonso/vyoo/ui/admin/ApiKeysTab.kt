@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -42,9 +43,11 @@ import dev.valonso.vyoo.ui.components.DialogMessage
 import dev.valonso.vyoo.ui.components.GroupRow
 import dev.valonso.vyoo.ui.components.ListDialog
 import dev.valonso.vyoo.ui.components.ListDialogRow
+import dev.valonso.vyoo.util.asString
 import kotlinx.coroutines.launch
 
-private val ApiKey.permissionsLabel: String get() = permissions.joinToString(", ").ifEmpty { "No permissions" }
+private val ApiKey.permissionsLabel: String
+    @Composable get() = permissions.joinToString(", ").ifEmpty { stringResource(R.string.no_permissions) }
 
 @Composable
 internal fun ApiKeysTab(
@@ -60,7 +63,7 @@ internal fun ApiKeysTab(
         if (canWrite) {
             item(key = "create") {
                 AdaptiveActionButton(
-                    text = "Create key",
+                    text = stringResource(R.string.create_key),
                     onClick = { onOpenDialog(AdminDialog.EditKey(null)) },
                     icon = R.drawable.ic_add,
                     primary = false,
@@ -68,7 +71,7 @@ internal fun ApiKeysTab(
                 )
             }
         }
-        pagedContent(keys, "No API keys.", viewModel::reload, viewModel::loadMore) { list ->
+        pagedContent(keys, R.string.no_api_keys, viewModel::reload, viewModel::loadMore) { list ->
             items(list, key = { "${it.id}:${it.name}" }) { key ->
                 ApiKeyRow(key, onClick = { if (canWrite) onOpenDialog(AdminDialog.EditKey(key)) })
             }
@@ -89,11 +92,11 @@ private fun ApiKeyRow(key: ApiKey, onClick: () -> Unit) {
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                if (key.kind != ApiKeyKind.CUSTOM) Tag(key.kind.label, MaterialTheme.colorScheme.onSurfaceVariant)
+                if (key.kind != ApiKeyKind.CUSTOM) Tag(stringResource(key.kind.label), MaterialTheme.colorScheme.onSurfaceVariant)
             }
             DetailText(key.permissionsLabel)
-            shortDate(key.lastUsed)?.let { DetailText("Last used $it") }
-            key.origin?.let { DetailText(it) }
+            shortDate(key.lastUsed)?.let { DetailText(stringResource(R.string.last_used, it)) }
+            key.origin?.let { DetailText(stringResource(it)) }
         }
     }
 }
@@ -113,21 +116,21 @@ internal fun ApiKeyDialog(
     }
     var name by remember(key) { mutableStateOf(key?.name.orEmpty()) }
     PermissionsDialog(
-        title = if (key == null) "Create API key" else "Edit ${key.name}",
+        title = if (key == null) stringResource(R.string.create_api_key) else stringResource(R.string.edit_key, key.name),
         initial = key?.permissions ?: listOf(KyooPermission.CORE_READ),
         state = state,
         onSave = { permissions ->
             if (key == null) viewModel.createKey(name, permissions) else viewModel.editKey(key, name, permissions)
         },
         onDismiss = onDismiss,
-        saveLabel = if (key == null) "Create" else "Save",
+        saveLabel = stringResource(if (key == null) R.string.create else R.string.save),
         canSave = name.isNotEmpty(),
         header = {
             item {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = ApiKey.sanitizeName(it) },
-                    label = { Text("Name (letters only)") },
+                    label = { Text(stringResource(R.string.name_letters_only)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.None,
@@ -137,9 +140,9 @@ internal fun ApiKeyDialog(
                 )
             }
             if (key != null) {
-                item { ListDialogRow("Delete key", { onOpen(AdminDialog.DeleteKey(key)) }, destructive = true) }
+                item { ListDialogRow(stringResource(R.string.delete_key), { onOpen(AdminDialog.DeleteKey(key)) }, destructive = true) }
             }
-            item { DialogMessage("Permissions") }
+            item { DialogMessage(stringResource(R.string.permissions)) }
         },
     )
 }
@@ -147,11 +150,11 @@ internal fun ApiKeyDialog(
 /** A key from the server's environment. Only one its service has claimed is stored, and can be revoked. */
 @Composable
 private fun ReadOnlyKeyDialog(key: ApiKey, state: AdminUiState, onRevoke: () -> Unit, onDismiss: () -> Unit) {
-    ListDialog(key.name, onDismiss, busy = state.edit.busy, error = state.edit.error) {
-        key.origin?.let { item { DialogMessage(it) } }
+    ListDialog(key.name, onDismiss, busy = state.edit.busy, error = state.edit.error?.asString()) {
+        key.origin?.let { item { DialogMessage(stringResource(it)) } }
         item { DialogMessage(key.permissionsLabel) }
         if (key.kind == ApiKeyKind.LAZY && key.isStored) {
-            item { ListDialogRow("Revoke", onRevoke, destructive = true) }
+            item { ListDialogRow(stringResource(R.string.revoke), onRevoke, destructive = true) }
         }
     }
 }
@@ -160,14 +163,15 @@ private fun ReadOnlyKeyDialog(key: ApiKey, state: AdminUiState, onRevoke: () -> 
 @Composable
 internal fun CreatedKeyDialog(key: ApiKey, onDismiss: () -> Unit) {
     val clipboard = LocalClipboard.current
+    val clipLabel = stringResource(R.string.kyoo_api_key)
     val scope = rememberCoroutineScope()
     var copied by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = {},
-        title = { Text("Key ${key.name} created") },
+        title = { Text(stringResource(R.string.key_created, key.name)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Copy the token now. The server won't show it again.")
+                Text(stringResource(R.string.copy_the_token_now_the_server_wont))
                 Text(
                     key.token.orEmpty(),
                     fontFamily = FontFamily.Monospace,
@@ -179,13 +183,13 @@ internal fun CreatedKeyDialog(key: ApiKey, onDismiss: () -> Unit) {
                 )
             }
         },
-        confirmButton = { AdaptiveDialogButton("Done", onDismiss) },
+        confirmButton = { AdaptiveDialogButton(stringResource(R.string.done), onDismiss) },
         dismissButton = {
             AdaptiveDialogButton(
-                if (copied) "Copied" else "Copy",
+                stringResource(if (copied) R.string.copied else R.string.copy),
                 onClick = {
                     scope.launch {
-                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Kyoo API key", key.token.orEmpty())))
+                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(clipLabel, key.token.orEmpty())))
                         copied = true
                     }
                 },

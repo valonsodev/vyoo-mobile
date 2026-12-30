@@ -19,9 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.StreamViewer
 import dev.valonso.vyoo.data.model.TranscodeStream
 import dev.valonso.vyoo.data.model.TranscodeTrack
@@ -30,13 +32,14 @@ import dev.valonso.vyoo.ui.components.GroupDivider
 import dev.valonso.vyoo.ui.components.UserAvatar
 import dev.valonso.vyoo.ui.components.tvReadableRow
 import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.asString
 import dev.valonso.vyoo.util.formatDurationSeconds
 
 @Composable
 internal fun StreamsTab(viewModel: AdminViewModel, contentPadding: PaddingValues, modifier: Modifier = Modifier) {
     val streams by viewModel.streams.collectAsStateWithLifecycle()
     LazyColumn(modifier, contentPadding = contentPadding) {
-        pagedContent(streams, "No active streams.", viewModel::reload, viewModel::loadMore) { list ->
+        pagedContent(streams, R.string.no_active_streams, viewModel::reload, viewModel::loadMore) { list ->
             items(list, key = { it.id }) { stream -> StreamRow(stream) }
         }
     }
@@ -49,7 +52,7 @@ private fun StreamRow(stream: TranscodeStream) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            stream.title(),
+            stream.title().asString(),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -60,24 +63,24 @@ private fun StreamRow(stream: TranscodeStream) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        if (stream.viewers.isEmpty()) DetailText("No active viewer")
+        if (stream.viewers.isEmpty()) DetailText(stringResource(R.string.no_active_viewer))
         stream.viewers.forEach { viewer -> ViewerLine(viewer, stream.duration) }
         val viewerPositions = stream.viewers.mapNotNull { it.progress }
-        stream.videos.forEach { TrackProgress("Video", it, stream.duration, viewerPositions) }
-        stream.audios.forEach { TrackProgress("Audio", it, stream.duration, viewerPositions) }
+        stream.videos.forEach { TrackProgress(stringResource(R.string.video), it, stream.duration, viewerPositions) }
+        stream.audios.forEach { TrackProgress(stringResource(R.string.audio), it, stream.duration, viewerPositions) }
     }
     GroupDivider()
 }
 
 @Composable
 private fun ViewerLine(viewer: StreamViewer, duration: Double) {
-    val name = viewer.user?.username ?: "Guest"
+    val name = viewer.user?.username ?: stringResource(R.string.guest)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         UserAvatar(name, LocalArtwork.current.avatar(viewer.user?.id), size = 24.dp)
         Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
         viewer.video?.quality?.takeIf { it.isNotBlank() }?.let { Tag(it, MaterialTheme.colorScheme.onSurfaceVariant) }
         viewer.progress?.let {
-            DetailText("${formatDurationSeconds(it.toLong())} of ${formatDurationSeconds(duration.toLong())}")
+            DetailText(stringResource(R.string.position_of_duration, formatDurationSeconds(it.toLong()), formatDurationSeconds(duration.toLong())))
         }
     }
 }
@@ -88,7 +91,7 @@ private fun TrackProgress(label: String, track: TranscodeTrack, duration: Double
     if (track.heads.isEmpty()) return
     val isRunning = track.heads.any { it.isRunning }
     Text(
-        "$label ${track.quality}, " + if (isRunning) "transcoding" else "ready",
+        stringResource(if (isRunning) R.string.track_transcoding else R.string.track_ready, label, track.quality),
         style = MaterialTheme.typography.labelMedium,
         color = if (isRunning) VyooColors.AccentHover else MaterialTheme.colorScheme.onSurfaceVariant,
     )

@@ -24,10 +24,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.model.CollectionRef
 import dev.valonso.vyoo.data.model.Extra
 import dev.valonso.vyoo.data.model.Show
@@ -42,6 +44,9 @@ import dev.valonso.vyoo.ui.components.Shelf
 import dev.valonso.vyoo.ui.components.ShowPosterCard
 import dev.valonso.vyoo.ui.components.TvFocusRegistry
 import dev.valonso.vyoo.ui.components.tvFocusItem
+import dev.valonso.vyoo.util.UiText
+import dev.valonso.vyoo.util.asString
+import dev.valonso.vyoo.util.textOf
 
 /**
  * What the sections of the page share. [arrived] tells which of them have loaded: it changes when one
@@ -119,7 +124,7 @@ private fun ExpandableDescription(text: String) {
         )
         if (isLong) {
             Text(
-                text = if (isExpanded) "Less" else "More",
+                text = stringResource(if (isExpanded) R.string.less else R.string.more),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -129,7 +134,7 @@ private fun ExpandableDescription(text: String) {
 
 internal fun LazyListScope.extras(extras: List<Extra>, layout: DetailLayout, onPlay: (Extra) -> Unit) = shelf(
     key = "extras",
-    title = "Extras",
+    title = textOf(R.string.extras),
     items = extras,
     itemId = { it.id },
     layout = layout,
@@ -146,7 +151,7 @@ internal fun LazyListScope.extras(extras: List<Extra>, layout: DetailLayout, onP
 internal fun LazyListScope.cast(staff: List<StaffRole>, layout: DetailLayout, onOpenPerson: (slug: String) -> Unit) =
     shelf(
         key = "staff",
-        title = "Cast & crew",
+        title = textOf(R.string.cast_and_crew),
         items = staff,
         itemId = { "${it.staff.id}_${it.kind}_${it.order}" },
         layout = layout,
@@ -161,7 +166,7 @@ internal fun LazyListScope.cast(staff: List<StaffRole>, layout: DetailLayout, on
 
 internal fun LazyListScope.posters(
     key: String,
-    title: String,
+    title: UiText,
     shows: List<Show>,
     layout: DetailLayout,
     onOpenShow: (kind: ShowKind, slug: String) -> Unit,
@@ -191,7 +196,7 @@ internal fun LazyListScope.parentCollection(
         modifier = Modifier.padding(horizontal = layout.padding),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        SectionHeader(title = "Part of a collection")
+        SectionHeader(title = stringResource(R.string.part_of_a_collection))
         CollectionBackdropCard(
             show = remember(collection) { collection.toShow() },
             backdropUrl = LocalArtwork.current.backdrop(collection),
@@ -224,7 +229,7 @@ internal fun LazyListScope.studiosAndTags(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (studios.isNotEmpty()) {
-                SectionHeader(title = if (studios.size == 1) "Studio" else "Studios")
+                SectionHeader(title = stringResource(if (studios.size == 1) R.string.studio else R.string.studios))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -258,7 +263,7 @@ private fun Tags(tags: List<String>) {
         if (hiddenCount > 0) {
             // One button for both ways, so that pressing it never drops TV focus.
             AdaptiveChip(
-                label = if (showAll) "Show less" else "+$hiddenCount more",
+                label = if (showAll) stringResource(R.string.show_less) else stringResource(R.string.show_more_count, hiddenCount),
                 selected = false,
                 onClick = { showAll = !showAll },
             )
@@ -269,7 +274,7 @@ private fun Tags(tags: List<String>) {
 /** A titled row of cards that scrolls sideways. Shows nothing without [items]. */
 private fun <T> LazyListScope.shelf(
     key: String,
-    title: String,
+    title: UiText,
     items: List<T>,
     itemId: (T) -> String,
     layout: DetailLayout,
@@ -279,7 +284,7 @@ private fun <T> LazyListScope.shelf(
     if (items.isEmpty()) return
     section(key, layout) {
         Shelf(
-            title = title,
+            title = title.asString(),
             items = items,
             // The index tells apart items listed twice, such as an actor with several roles.
             itemKey = { index, item -> "$key:${itemId(item)}_$index" },

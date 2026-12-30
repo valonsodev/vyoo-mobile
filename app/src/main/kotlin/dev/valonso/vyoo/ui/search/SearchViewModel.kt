@@ -2,6 +2,7 @@ package dev.valonso.vyoo.ui.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.api.CatalogApi
 import dev.valonso.vyoo.data.db.DownloadEntity
 import dev.valonso.vyoo.data.downloads.DownloadRepository
@@ -35,8 +36,8 @@ data class SearchUiState(
     /** The downloads found, or null while looking for them. */
     val downloads: List<DownloadEntity>? = null,
     val recentSearches: List<String> = emptyList(),
-    /** The genres of the library to browse, before anything is searched for. */
-    val genres: List<GenreTile> = emptyList(),
+    /** The genres of the library to browse, before anything is searched for. Null until they are known. */
+    val genres: List<GenreTile>? = null,
 ) {
     /** Whether there is something to look for on the server: a title, or anything the filters let through. */
     val isSearching: Boolean get() = query.isNotBlank() || !isOffline && filters.activeCount > 0
@@ -73,7 +74,7 @@ class SearchViewModel(
     private val _state = MutableStateFlow(SearchUiState())
     val state: StateFlow<SearchUiState> = _state.asStateFlow()
 
-    private val pager = Pager(viewModelScope, Show::id, "Search failed.") { next ->
+    private val pager = Pager(viewModelScope, Show::id, R.string.search_failed_error) { next ->
         val request = _state.value
         catalog.shows(query = request.query, filters = request.filters, next = next)
     }
@@ -98,11 +99,13 @@ class SearchViewModel(
                         isSignedIn = source.isSignedIn,
                         isOffline = source.isOffline,
                         // Another server has others.
-                        genres = emptyList(),
+                        genres = null,
                     )
                 }
+                val wasLoadingGenres = genresJob?.isActive == true
                 genresJob?.cancel()
                 genresJob = null
+                if (wasLoadingGenres) loadGenres()
                 pager.clear()
                 search()
             }
@@ -154,8 +157,9 @@ class SearchViewModel(
      * have others: those are in the filters.
      */
     fun loadGenres() {
-        if (genresJob?.isActive == true || _state.value.isOffline || _state.value.genres.isNotEmpty()) return
-        genresJob = viewModelScope.launchLogged {
+        if (genresJob?.isActive == true || _state.value.isOffline || !_state.value.genres.isNullOrEmpty()) return
+        val onError = { _: Throwable -> _state.update { it.copy(genres = it.genres.orEmpty()) } }
+        genresJob = viewModelScope.launchLogged(onError) {
             val shows = catalog.shows(sort = LibrarySort.TOP_RATED, limit = GENRE_SAMPLE).items
             _state.update { it.copy(genres = genreTiles(shows)) }
         }

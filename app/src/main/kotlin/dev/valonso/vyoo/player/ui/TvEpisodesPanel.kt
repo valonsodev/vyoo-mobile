@@ -29,15 +29,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.valonso.vyoo.player.VyooPlayerController
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.player.PlayerEpisode
 import dev.valonso.vyoo.player.PlayerEpisodes
+import dev.valonso.vyoo.player.VyooPlayerController
 import dev.valonso.vyoo.ui.components.AdaptiveActionButton
 import dev.valonso.vyoo.ui.components.AdaptiveChip
 import dev.valonso.vyoo.ui.components.TvRowSurface
 import dev.valonso.vyoo.ui.theme.VyooColors
+import dev.valonso.vyoo.util.asString
 
 /** Plays another episode of the series, on TV. */
 @Composable
@@ -86,7 +89,7 @@ internal fun TvEpisodeList(
         ) {
             items(state.seasons, key = { it.seasonNumber }) { season ->
                 AdaptiveChip(
-                    label = season.displayName(),
+                    label = season.displayName().asString(),
                     selected = season.seasonNumber == state.seasonNumber,
                     onClick = { onSelectSeason(season.seasonNumber) },
                 )
@@ -108,13 +111,13 @@ internal fun TvEpisodeList(
         }
         else -> Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = state.error ?: "No episodes to play here.",
+                text = state.error?.asString() ?: stringResource(R.string.no_episodes_to_play_here),
                 style = MaterialTheme.typography.bodyMedium,
                 color = VyooColors.TextMuted,
             )
             // Also without an error: something has to take the focus.
             AdaptiveActionButton(
-                text = "Retry",
+                text = stringResource(R.string.retry),
                 onClick = {
                     // It goes away meanwhile, with the focus.
                     hasOpened = false

@@ -20,12 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.prefs.SubtitleStyleSettings
-import dev.valonso.vyoo.player.VyooPlayerController
 import dev.valonso.vyoo.player.PlayerUiState
+import dev.valonso.vyoo.player.VyooPlayerController
 import dev.valonso.vyoo.ui.settings.SubtitleStyleControlsColumn
 import dev.valonso.vyoo.ui.theme.VyooColors
 
@@ -65,12 +66,12 @@ private fun SubtitleStyleRow(onClick: () -> Unit) {
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(
-                text = PlayerPanel.SUBTITLE_STYLE.title,
+                text = stringResource(PlayerPanel.SUBTITLE_STYLE.title),
                 style = MaterialTheme.typography.bodyLarge,
                 color = VyooColors.TextOnMedia,
             )
             Text(
-                text = SUBTITLE_STYLE_SCOPE,
+                text = stringResource(R.string.doesnt_apply_to_ass),
                 style = MaterialTheme.typography.bodySmall,
                 color = VyooColors.TextMuted,
             )
@@ -106,25 +107,25 @@ internal fun PhoneSubtitleStylePanel(
         ) {
             PlayerIconButton(
                 icon = R.drawable.ic_arrow_back,
-                contentDescription = "Back to subtitles",
+                contentDescription = stringResource(R.string.back_to_subtitles),
                 size = 36.dp,
                 containerColor = Color.Transparent,
                 onClick = onBack,
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = PlayerPanel.SUBTITLE_STYLE.title,
+                    text = stringResource(PlayerPanel.SUBTITLE_STYLE.title),
                     style = MaterialTheme.typography.titleMedium,
                     color = VyooColors.TextOnMedia,
                 )
                 Text(
-                    text = SUBTITLE_STYLE_SCOPE,
+                    text = stringResource(R.string.doesnt_apply_to_ass),
                     style = MaterialTheme.typography.bodySmall,
                     color = VyooColors.TextMuted,
                 )
             }
             TextButton(onClick = onReset) {
-                Text("Reset", color = VyooColors.AccentHover)
+                Text(stringResource(R.string.reset), color = VyooColors.AccentHover)
             }
         }
         PhoneSheetDivider(Modifier.padding(top = 6.dp))

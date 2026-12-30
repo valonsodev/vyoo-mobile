@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
+import dev.valonso.vyoo.R
 import dev.valonso.vyoo.data.prefs.SubtitleStyleSettings
 import dev.valonso.vyoo.player.PlayerUiState
 import dev.valonso.vyoo.ui.components.ConfirmDialog
@@ -41,9 +43,9 @@ internal fun PlayerMenu(
     var confirmStyleReset by remember { mutableStateOf(false) }
     if (confirmStyleReset) {
         ConfirmDialog(
-            title = "Reset subtitle style?",
-            description = "Font, size, colors and position go back to their defaults.",
-            action = "Reset",
+            title = stringResource(R.string.reset_subtitle_style),
+            description = stringResource(R.string.font_size_colors_and_position_go_back),
+            action = stringResource(R.string.reset),
             onConfirm = {
                 confirmStyleReset = false
                 screen.player.updateSubtitleStyle { SubtitleStyleSettings() }

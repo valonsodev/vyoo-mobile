@@ -82,6 +82,8 @@ class SearchViewModel(
     /** The titles found on the server. */
     val shows: PagedList<Show> = pager
 
+    /** What [shows] are the results of. */
+    private var searched: Pair<String, LibraryFilters>? = null
     private var downloadsJob: Job? = null
     private var genresJob: Job? = null
 
@@ -127,7 +129,13 @@ class SearchViewModel(
         downloadsJob?.cancel()
         val request = _state.value
         val query = request.query.trim()
-        if (request.isSearching && !request.isOffline) return pager.restart(debounceMs)
+        if (request.isSearching && !request.isOffline) {
+            // The results of another search would only jump around when the new ones replace them.
+            val isAnother = searched != query to request.filters
+            searched = query to request.filters
+            return pager.restart(debounceMs, clear = isAnother)
+        }
+        searched = null
         pager.clear()
         _state.update { it.copy(downloads = null) }
         if (query.isNotEmpty()) {

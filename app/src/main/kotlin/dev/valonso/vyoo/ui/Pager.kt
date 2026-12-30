@@ -67,9 +67,12 @@ class Pager<T>(
         load(minItems = _state.value.items.size)
     }
 
-    /** Loads another list, such as for a new query, [debounceMs] from now. The current items stay until then. */
-    fun restart(debounceMs: Long) {
-        _state.update { Paged(items = it.items, hasLoaded = it.hasLoaded) }
+    /**
+     * Loads another list, such as for a new query, [debounceMs] from now. The current items stay until
+     * then, unless [clear] drops them right away.
+     */
+    fun restart(debounceMs: Long, clear: Boolean = false) {
+        _state.update { Paged(items = if (clear) emptyList() else it.items, hasLoaded = it.hasLoaded) }
         load(minItems = 0, debounceMs)
     }
 

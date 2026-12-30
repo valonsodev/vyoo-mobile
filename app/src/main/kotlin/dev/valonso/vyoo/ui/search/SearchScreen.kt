@@ -327,7 +327,11 @@ private fun SearchResults(
             )
             else -> DownloadResults(state.downloads, onPlayOffline, bottomInset, focusRegistry)
         }
-        found.isInitialLoading -> PosterGridSkeleton(bottomPadding = 20.dp + bottomInset)
+        found.isInitialLoading -> PosterGridSkeleton(
+            topPadding = RESULTS_TOP_PADDING,
+            bottomPadding = 20.dp + bottomInset,
+            heading = heading?.asString(),
+        )
         // Another search is another list: it starts from the top.
         found.items.isNotEmpty() -> key(state.query, state.filters) {
             ShowResults(heading?.asString(), shows, found, onOpenShow, bottomInset, focusRegistry)

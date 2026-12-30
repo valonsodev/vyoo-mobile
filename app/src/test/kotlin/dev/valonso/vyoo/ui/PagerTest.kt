@@ -78,4 +78,15 @@ class PagerTest {
         assertEquals(listOf(1, 2, 3, 4), pager.state.value.items)
         assertEquals(null, pager.state.value.error)
     }
+
+    @Test
+    fun anotherListCanDropTheCurrentItemsRightAway() = runTest(UnconfinedTestDispatcher()) {
+        val pager = Pager<Int>(backgroundScope, { it }, R.string.something_went_wrong) { Page(listOf(1)) }
+        pager.reload()
+        pager.restart(debounceMs = 240L)
+        assertEquals(listOf(1), pager.state.value.items)
+        assertFalse(pager.state.value.isInitialLoading)
+        pager.restart(debounceMs = 240L, clear = true)
+        assertTrue(pager.state.value.isInitialLoading)
+    }
 }

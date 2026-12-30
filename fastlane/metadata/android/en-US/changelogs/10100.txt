@@ -1,0 +1,2 @@
+- Add Spanish translation
+- Keep search results from jumping around while typing
